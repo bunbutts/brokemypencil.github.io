@@ -47,7 +47,7 @@
   }
   nav .wrap{
     display:flex; align-items:center; justify-content:space-between;
-    height:64px;
+    padding:14px 32px; gap:20px; flex-wrap:wrap;
   }
   .mark{display:flex; align-items:center; gap:10px;}
   .mark .box{
@@ -61,12 +61,12 @@
   .mark .box::before{top:-1px; left:-1px;}
   .mark .box::after{bottom:-1px; right:-1px;}
   .mark span{font-size:13px; font-weight:600; letter-spacing:0.08em;}
-  .navlinks{display:flex; gap:12px;}
+  .navlinks{display:grid; grid-template-columns:repeat(3,1fr); gap:8px 10px;}
   .navlinks a{
     font-family:'IBM Plex Mono', monospace;
     font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
     color:#FF4D4D; border:1px solid #FF4D4D; padding:6px 10px;
-    background:transparent;
+    background:transparent; text-align:center;
     transition:color .15s, border-color .15s, background .15s;
   }
   .navlinks a:hover, .navlinks a.clicked{color:#0A0A0A; background:#5CFF9E; border-color:#5CFF9E;}
@@ -313,22 +313,26 @@
     .grid{grid-template-columns:1fr 1fr;}
     .video-row{grid-template-columns:40px 100px 1fr; }
     .video-row .dur{display:none;}
-    .navlinks{gap:16px;}
+    .navlinks{gap:8px;}
+    .zoom-btn, .page-arrow, .lightbox-close{width:36px; height:36px; font-size:17px;}
   }
   @media(max-width:560px){
     .grid{grid-template-columns:1fr;}
     .hero-meta{flex-direction:column; gap:6px;}
-    .readout{gap:16px;}
+    .readout{gap:12px 16px;}
     .readout-connector{display:none;}
+    .navlinks{grid-template-columns:repeat(2,1fr);}
+    .navlinks a{text-align:center;}
   }
 </style>
 </head>
-<body>
+<body id="top">
 
 <nav>
   <div class="wrap">
     <div class="mark"><div class="box"></div><span>BROKEMYPENCILS</span></div>
     <div class="navlinks">
+      <a href="#top">Top</a>
       <a href="#video">Motion</a>
       <a href="#work">Work</a>
       <a href="#feed">Feed</a>
@@ -403,28 +407,28 @@
       <div class="count">[ 18 CLIPS ]</div>
     </div>
     <div class="grid" data-page="0">
-      <div class="plate"><div class="cat">MO.01</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-1.mp4" data-title="[01] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[01] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.02</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-2.mp4" data-title="[02] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[02] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.03</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-3.mp4" data-title="[03] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[03] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.04</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-4.mp4" data-title="[04] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[04] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.05</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-5.mp4" data-title="[05] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[05] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.06</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-6.mp4" data-title="[06] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[06] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.01</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-1.mp4" data-title="[01] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[01] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.02</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-2.mp4" data-title="[02] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[02] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.03</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-3.mp4" data-title="[03] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[03] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.04</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-4.mp4" data-title="[04] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[04] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.05</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-5.mp4" data-title="[05] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[05] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.06</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-6.mp4" data-title="[06] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[06] - Feed </span><span class="meta">MOTION</span></div></div>
     </div>
     <div class="grid" data-page="1" hidden>
-      <div class="plate"><div class="cat">MO.07</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-7.mp4" data-title="[07] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[07] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.08</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-8.mp4" data-title="[08] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[08] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.09</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-9.mp4" data-title="[09] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[09] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.10</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-10.mp4" data-title="[10] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[10] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.11</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-11.mp4" data-title="[11] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[11] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.12</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-12.mp4" data-title="[12] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[12] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.07</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-7.mp4" data-title="[07] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[07] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.08</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-8.mp4" data-title="[08] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[08] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.09</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-9.mp4" data-title="[09] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[09] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.10</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-10.mp4" data-title="[10] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[10] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.11</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-11.mp4" data-title="[11] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[11] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.12</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-12.mp4" data-title="[12] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[12] - Feed </span><span class="meta">MOTION</span></div></div>
     </div>
     <div class="grid" data-page="2" hidden>
-      <div class="plate"><div class="cat">MO.13</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-13.mp4" data-title="[13] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[13] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.14</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-14.mp4" data-title="[14] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[14] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.15</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-15.mp4" data-title="[15] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[15] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.16</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-16.mp4" data-title="[16] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[16] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.17</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-17.mp4" data-title="[17] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[17] - Feed </span><span class="meta">MOTION</span></div></div>
-      <div class="plate"><div class="cat">MO.18</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-18.mp4" data-title="[18] - Video -" muted loop playsinline></video></div><div class="info"><span class="name">[18] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.13</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-13.mp4" data-title="[13] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[13] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.14</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-14.mp4" data-title="[14] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[14] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.15</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-15.mp4" data-title="[15] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[15] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.16</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-16.mp4" data-title="[16] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[16] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.17</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-17.mp4" data-title="[17] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[17] - Feed </span><span class="meta">MOTION</span></div></div>
+      <div class="plate"><div class="cat">MO.18</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-18.mp4" data-title="[18] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[18] - Feed </span><span class="meta">MOTION</span></div></div>
     </div>
     <div class="pager" id="video-pager">
       <button class="page-arrow" id="video-prev" aria-label="Previous page">←</button>
@@ -442,30 +446,30 @@
     </div>
 
     <div class="grid" data-page="0">
-      <div class="plate"><div class="cat">PL.01</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/01.png" alt="Marathon plate 01"></div><div class="info"><span class="name">[01] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.02</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/02.png" alt="Marathon plate 02"></div><div class="info"><span class="name">[02] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.03</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/03.png" alt="Marathon plate 03"></div><div class="info"><span class="name">[03] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.04</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/04.png" alt="Marathon plate 04"></div><div class="info"><span class="name">[04] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.05</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/05.png" alt="Marathon plate 05"></div><div class="info"><span class="name">[05] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.06</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/06.png" alt="Marathon plate 06"></div><div class="info"><span class="name">[06] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.01</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/01.png" alt="Marathon plate 01" loading="lazy"></div><div class="info"><span class="name">[01] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.02</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/02.png" alt="Marathon plate 02" loading="lazy"></div><div class="info"><span class="name">[02] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.03</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/03.png" alt="Marathon plate 03" loading="lazy"></div><div class="info"><span class="name">[03] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.04</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/04.png" alt="Marathon plate 04" loading="lazy"></div><div class="info"><span class="name">[04] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.05</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/05.png" alt="Marathon plate 05" loading="lazy"></div><div class="info"><span class="name">[05] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.06</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/06.png" alt="Marathon plate 06" loading="lazy"></div><div class="info"><span class="name">[06] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
     </div>
 
     <div class="grid" data-page="1" hidden>
-      <div class="plate"><div class="cat">PL.07</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/07.png" alt="Marathon plate 07"></div><div class="info"><span class="name">[07] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.08</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/08.png" alt="Marathon plate 08"></div><div class="info"><span class="name">[08] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.09</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/09.png" alt="Marathon plate 09"></div><div class="info"><span class="name">[09] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.10</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/10.png" alt="Marathon plate 10"></div><div class="info"><span class="name">[10] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.11</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/11.png" alt="Marathon plate 11"></div><div class="info"><span class="name">[11] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.12</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/12.png" alt="Marathon plate 12"></div><div class="info"><span class="name">[12] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.07</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/07.png" alt="Marathon plate 07" loading="lazy"></div><div class="info"><span class="name">[07] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.08</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/08.png" alt="Marathon plate 08" loading="lazy"></div><div class="info"><span class="name">[08] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.09</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/09.png" alt="Marathon plate 09" loading="lazy"></div><div class="info"><span class="name">[09] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.10</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/10.png" alt="Marathon plate 10" loading="lazy"></div><div class="info"><span class="name">[10] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.11</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/11.png" alt="Marathon plate 11" loading="lazy"></div><div class="info"><span class="name">[11] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.12</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/12.png" alt="Marathon plate 12" loading="lazy"></div><div class="info"><span class="name">[12] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
     </div>
 
     <div class="grid" data-page="2" hidden>
-      <div class="plate"><div class="cat">PL.13</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/13.png" alt="Marathon plate 13"></div><div class="info"><span class="name">[13] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.14</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/14.png" alt="Marathon plate 14"></div><div class="info"><span class="name">[14] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.15</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/15.png" alt="Marathon plate 15"></div><div class="info"><span class="name">[15] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.16</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/16.png" alt="Marathon plate 16"></div><div class="info"><span class="name">[16] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.17</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/17.png" alt="Marathon plate 17"></div><div class="info"><span class="name">[17] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
-      <div class="plate"><div class="cat">PL.18</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/18.png" alt="Marathon plate 18"></div><div class="info"><span class="name">[18] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.13</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/13.png" alt="Marathon plate 13" loading="lazy"></div><div class="info"><span class="name">[13] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.14</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/14.png" alt="Marathon plate 14" loading="lazy"></div><div class="info"><span class="name">[14] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.15</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/15.png" alt="Marathon plate 15" loading="lazy"></div><div class="info"><span class="name">[15] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.16</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/16.png" alt="Marathon plate 16" loading="lazy"></div><div class="info"><span class="name">[16] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.17</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/17.png" alt="Marathon plate 17" loading="lazy"></div><div class="info"><span class="name">[17] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
+      <div class="plate"><div class="cat">PL.18</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/marathon/18.png" alt="Marathon plate 18" loading="lazy"></div><div class="info"><span class="name">[18] MARATHON</span><span class="meta">MARATHON<br>2024–26</span></div></div>
     </div>
 
     <div class="pager" id="work-pager">
@@ -683,14 +687,31 @@ document.querySelectorAll('.navlinks a').forEach(el=>{
 
 let mx = canvas.width/2, my = canvas.height/2;
 drawGrid(mx,my);
-document.querySelector('.hero').addEventListener('mousemove', (e)=>{
+function updateReadout(clientX, clientY){
   const r = canvas.getBoundingClientRect();
-  mx = (e.clientX - r.left) * devicePixelRatio;
-  my = (e.clientY - r.top) * devicePixelRatio;
+  mx = (clientX - r.left) * devicePixelRatio;
+  my = (clientY - r.top) * devicePixelRatio;
   drawGrid(mx,my);
-  document.getElementById('rx').textContent = ((e.clientX-r.left)*3.4).toFixed(2);
-  document.getElementById('ry').textContent = ((e.clientY-r.top)*3.4).toFixed(2);
-});
+  document.getElementById('rx').textContent = ((clientX-r.left)*3.4).toFixed(2);
+  document.getElementById('ry').textContent = ((clientY-r.top)*3.4).toFixed(2);
+}
+const heroEl = document.querySelector('.hero');
+heroEl.addEventListener('mousemove', (e)=> updateReadout(e.clientX, e.clientY));
+heroEl.addEventListener('touchmove', (e)=>{
+  if(e.touches.length){ updateReadout(e.touches[0].clientX, e.touches[0].clientY); }
+}, {passive:true});
+
+// Touch-friendly video previews: play muted preview while a clip is on screen
+if('IntersectionObserver' in window){
+  const videoObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const vid = entry.target;
+      if(entry.isIntersecting){ vid.play().catch(()=>{}); }
+      else { vid.pause(); }
+    });
+  }, {threshold:0.6});
+  document.querySelectorAll('.lightbox-trigger-video').forEach(v => videoObserver.observe(v));
+}
 </script>
 
 </body>
