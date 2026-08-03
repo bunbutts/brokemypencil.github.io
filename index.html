@@ -66,9 +66,10 @@
     font-family:'IBM Plex Mono', monospace;
     font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
     color:#FF4D4D; border:1px solid #FF4D4D; padding:6px 10px;
+    background:transparent;
     transition:color .15s, border-color .15s, background .15s;
   }
-  .navlinks a.visited{color:#5CFF9E; border-color:#5CFF9E;}
+  .navlinks a:hover, .navlinks a.clicked{color:#0A0A0A; background:#5CFF9E; border-color:#5CFF9E;}
   .init-btn{
     font-family:'IBM Plex Mono', monospace;
     font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
@@ -387,8 +388,8 @@
     <div style="display:flex; align-items:center;">
       <div class="img-frame">
         <div class="tick tl"></div><div class="tick tr"></div><div class="tick bl"></div><div class="tick br"></div>
-        <img id="statement-img" src="assets/img/statement.jpeg" alt="Statement visual" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-        <div class="img-fallback">IMAGE<br>REPLACE assets/img/statement.jpeg</div>
+        <img id="statement-img" src="assets/img/statement.jpg" alt="Statement visual" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="img-fallback">IMAGE<br>REPLACE assets/img/statement.jpg</div>
         <div class="img-caption">FIG. 01 — STATEMENT VISUAL</div>
       </div>
     </div>
@@ -659,7 +660,10 @@ setupPager('work', 'work-prev', 'work-next', 'work-indicator');
 setupPager('video', 'video-prev', 'video-next', 'video-indicator');
 
 document.querySelectorAll('.navlinks a').forEach(el=>{
-  el.addEventListener('click', ()=> el.classList.add('visited'));
+  el.addEventListener('click', ()=>{
+    el.classList.add('clicked');
+    setTimeout(()=> el.classList.remove('clicked'), 500);
+  });
 });
 
 (function(){
