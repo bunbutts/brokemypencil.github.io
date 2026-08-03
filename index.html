@@ -52,7 +52,12 @@
     font-size:14px;
     line-height:1.6;
     -webkit-font-smoothing:antialiased;
-    transition: background .25s ease, color .25s ease;
+    transition: background .35s ease, color .35s ease, border-color .35s ease;
+  }
+  nav, section, footer, .plate, .img-frame, .name-frame,
+  .lightbox, .page-arrow, .zoom-btn, .lightbox-close,
+  .navlinks a, .init-btn, .theme-toggle{
+    transition: background .35s ease, color .35s ease, border-color .35s ease;
   }
   a{color:var(--ink); text-decoration:none;}
   .wrap{max-width:1200px; margin:0 auto; padding:0 32px;}
@@ -357,6 +362,7 @@
   .foot-col .label{margin-bottom:14px;}
   .foot-col a, .foot-col p{display:block; color:var(--ink-dim); font-size:13px; margin-bottom:8px;}
   .foot-col a:hover{color:var(--cyan);}
+  .foot-col p.avail{color:var(--btn-hover-bg); font-weight:500;}
   .foot-bottom{
     margin-top:56px; padding-top:20px; border-top:1px solid var(--line);
     display:flex; justify-content:space-between; color:var(--ink-dim); font-size:11px;
@@ -573,7 +579,7 @@
     <div class="foot-grid">
       <div class="foot-col">
         <div class="label">Contact</div>
-        <a href="mailto:artofallan@gmail.com">artofallan@gmail.com</a>
+        <a href="mailto:artofallan@gmail.com?subject=WEBSITE%3A%20EMAIL%20-%20QUERY%20%3A%20%3CENTER%20SUBJECT%20LINE%3E">artofallan@gmail.com</a>
         <a href="https://www.instagram.com/brokemypencils/">Instagram</a>
         <a href="https://x.com/artofallan">X / Twitter</a>
         <a href="https://www.linkedin.com/in/brokemypencil/">LinkedIn</a>
@@ -581,7 +587,8 @@
       <div class="foot-col">
         <div class="label">Based</div>
         <p>Vancouver, BC</p>
-        <p>Available for freelance</p>
+        <p class="avail">Looking for Full Time Work +</p>
+        <p class="avail">Available for Freelance</p>
       </div>
       <div class="foot-col">
         <div class="label">Index</div>
@@ -622,21 +629,22 @@ resize();
 function drawGrid(mx, my){
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0,0,w,h);
-  const cols = 14, rows = 8;
+  // ~10% denser than original 14×8
+  const cols = 16, rows = 9;
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-  // Dark: ~5% brighter than original; Light: darker industrial dots
-  ctx.fillStyle = isLight ? 'rgba(28,28,26,0.28)' : 'rgba(245,245,240,0.27)';
+  // Light: match ALLAN PARKER ink (#1C1C1A); Dark: slightly brightened
+  ctx.fillStyle = isLight ? 'rgba(28,28,26,0.72)' : 'rgba(245,245,240,0.27)';
   for(let i=0;i<=cols;i++){
     for(let j=0;j<=rows;j++){
       const x = (w/cols)*i, y = (h/rows)*j;
       ctx.beginPath(); ctx.arc(x,y,1.3,0,Math.PI*2); ctx.fill();
     }
   }
-  ctx.strokeStyle = isLight ? 'rgba(28,28,26,0.35)' : 'rgba(175,175,168,0.5)';
+  ctx.strokeStyle = isLight ? 'rgba(28,28,26,0.55)' : 'rgba(175,175,168,0.5)';
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(mx,0); ctx.lineTo(mx,h); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0,my); ctx.lineTo(w,my); ctx.stroke();
-  ctx.fillStyle = isLight ? 'rgba(28,28,26,0.85)' : 'rgba(245,245,240,0.95)';
+  ctx.fillStyle = isLight ? 'rgba(28,28,26,0.95)' : 'rgba(245,245,240,0.95)';
   ctx.beginPath(); ctx.arc(mx,my,3,0,Math.PI*2); ctx.fill();
 }
 const lightbox = document.getElementById('lightbox');
