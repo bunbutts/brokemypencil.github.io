@@ -190,6 +190,14 @@
   }
   .sec-head h2{font-size:28px; text-transform:uppercase; letter-spacing:0.01em; font-weight:600;}
   .sec-head .count{color:var(--ink-dim); font-size:12px;}
+  .sec-meta{display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
+  .sec-timer{
+    font-size:11px; letter-spacing:0.1em; color:#FF4D4D;
+    text-align:right;
+    transition:color .2s;
+  }
+  .sec-timer.paused{background:#1B3A6B; color:#FFFFFF; padding:2px 8px;}
+  .sec-timer:empty{display:none;}
 
   /* ===== ABOUT ===== */
   .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:64px;}
@@ -255,8 +263,10 @@
   }
   video.thumb{object-fit:cover; display:block;}
   img.thumb{object-fit:cover; display:block;}
+  .grid .thumb{transition:transform .4s ease, opacity 1.5s ease;}
+  .grid .thumb.pre-fade{opacity:0 !important; transition:none;}
   .thumb-clip{overflow:hidden; border-bottom:1px solid var(--line);}
-  .thumb-clip .thumb{border-bottom:none; transition:transform .4s ease; cursor:pointer;}
+  .thumb-clip .thumb{border-bottom:none; transition:transform .4s ease, opacity 1.5s ease; cursor:pointer;}
   .thumb-clip .thumb:hover{transform:scale(1.06);}
   .lost-thumb{
     position:relative; aspect-ratio:4/3; width:100%;
@@ -305,8 +315,9 @@
     font-size:16px; line-height:1; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
     font-family: var(--font-deco);
+    transition:color .15s, border-color .15s;
   }
-  .zoom-btn:hover{background:rgba(237,237,234,0.12);}
+  .zoom-btn:hover, .zoom-btn.flash{color:#FF4D4D; border-color:#FF4D4D;}
   #zoom-level{min-width:34px; text-align:center; color:#EDEDEA;}
   .plate .info{padding:14px 16px 18px; display:flex; justify-content:space-between; gap:12px;}
   .plate .info .name{font-family: var(--font-head); font-size:12px; font-weight:500;}
@@ -316,20 +327,23 @@
     font-size:10px; color:var(--ink-dim); letter-spacing:0.08em;
   }
   .pager{
-    display:flex; align-items:center; justify-content:center; gap:20px;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
     margin-top:32px;
   }
+  .pager-controls{display:flex; align-items:center; justify-content:center; gap:20px;}
   .page-arrow{
     width:36px; height:36px;
     border:1px solid var(--line-strong); background:transparent; color:var(--ink);
     font-size:16px; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
     font-family: var(--font-deco);
-    transition:background .15s;
+    transition:color .15s, border-color .15s, background .15s;
   }
-  .page-arrow:hover{background:rgba(128,128,128,0.12);}
+  .page-arrow:hover, .page-arrow.flash{color:#FF4D4D; border-color:#FF4D4D;}
+  .page-arrow.paused{background:#FF4D4D; border-color:#FF4D4D; color:#0A0A0A;}
+  .page-arrow.paused:hover{background:#5CFF9E; border-color:#5CFF9E; color:#FFFFFF;}
   .page-arrow:disabled{opacity:0.3; cursor:default;}
-  .page-arrow:disabled:hover{background:transparent;}
+  .page-arrow:disabled:hover{color:var(--ink); border-color:var(--line-strong);}
   .page-indicator{font-size:11px; letter-spacing:0.1em; color:var(--ink-dim); min-width:52px; text-align:center;}
 
   /* ===== VIDEO ===== */
@@ -486,7 +500,10 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Motion</h2>
-      <div class="count">[ 18 CLIPS ]</div>
+      <div class="sec-meta">
+        <div class="sec-timer" id="video-timer"></div>
+        <div class="count">[ 18 CLIPS ]</div>
+      </div>
     </div>
     <div class="grid" data-page="0">
       <div class="plate"><div class="cat">MO.01</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-1.mp4" data-title="[01] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[01] - Feed </span><span class="meta">MOTION</span></div></div>
@@ -513,9 +530,12 @@
       <div class="plate"><div class="cat">MO.18</div><div class="thumb-clip"><video class="thumb lightbox-trigger-video" src="assets/videos/temp-18.mp4" data-title="[18] - Video -" preload="none" muted loop playsinline></video></div><div class="info"><span class="name">[18] - Feed </span><span class="meta">MOTION</span></div></div>
     </div>
     <div class="pager" id="video-pager">
-      <button class="page-arrow" id="video-prev" aria-label="Previous page">←</button>
+      <div class="pager-controls">
+        <button class="page-arrow" id="video-prev" aria-label="Previous page">←</button>
+        <button class="page-arrow" id="video-pause" aria-label="Pause auto-advance">&#10073;&#10073;</button>
+        <button class="page-arrow" id="video-next" aria-label="Next page">→</button>
+      </div>
       <div class="page-indicator" id="video-indicator">01 / 01</div>
-      <button class="page-arrow" id="video-next" aria-label="Next page">→</button>
     </div>
   </div>
 </section>
@@ -524,7 +544,10 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Marathon — Bungie</h2>
-      <div class="count">[ 18 PLATES ]</div>
+      <div class="sec-meta">
+        <div class="sec-timer" id="work-timer"></div>
+        <div class="count">[ 18 PLATES ]</div>
+      </div>
     </div>
 
     <div class="grid" data-page="0">
@@ -555,26 +578,60 @@
     </div>
 
     <div class="pager" id="work-pager">
-      <button class="page-arrow" id="work-prev" aria-label="Previous page">←</button>
+      <div class="pager-controls">
+        <button class="page-arrow" id="work-prev" aria-label="Previous page">←</button>
+        <button class="page-arrow" id="work-pause" aria-label="Pause auto-advance">&#10073;&#10073;</button>
+        <button class="page-arrow" id="work-next" aria-label="Next page">→</button>
+      </div>
       <div class="page-indicator" id="work-indicator">01 / 03</div>
-      <button class="page-arrow" id="work-next" aria-label="Next page">→</button>
     </div>
   </div>
 </section>
 
-<section id="unknown">
+<section id="media">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Unknown</h2>
-      <div class="count">[ 06 PLATES ]</div>
+      <h2>Media</h2>
+      <div class="sec-meta">
+        <div class="sec-timer" id="media-timer"></div>
+        <div class="count">[ 18 PLATES ]</div>
+      </div>
     </div>
-    <div class="grid">
-      <div class="plate"><div class="cat">UN.01</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[01] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
-      <div class="plate"><div class="cat">UN.02</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[02] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
-      <div class="plate"><div class="cat">UN.03</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[03] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
-      <div class="plate"><div class="cat">UN.04</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[04] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
-      <div class="plate"><div class="cat">UN.05</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[05] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
-      <div class="plate"><div class="cat">UN.06</div><div class="thumb-clip"><div class="lost-thumb"><span class="lost-label">LOST</span></div></div><div class="info"><span class="name">[06] OFFLINE</span><span class="meta">UNKNOWN<br>20XX</span></div></div>
+
+    <div class="grid" data-page="0">
+      <div class="plate"><div class="cat">ME.01</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/01.png" alt="Media plate 01" loading="lazy"></div><div class="info"><span class="name">[01] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.02</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/02.png" alt="Media plate 02" loading="lazy"></div><div class="info"><span class="name">[02] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.03</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/03.png" alt="Media plate 03" loading="lazy"></div><div class="info"><span class="name">[03] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.04</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/04.png" alt="Media plate 04" loading="lazy"></div><div class="info"><span class="name">[04] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.05</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/05.png" alt="Media plate 05" loading="lazy"></div><div class="info"><span class="name">[05] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.06</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/06.png" alt="Media plate 06" loading="lazy"></div><div class="info"><span class="name">[06] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+    </div>
+
+    <div class="grid" data-page="1" hidden>
+      <div class="plate"><div class="cat">ME.07</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/07.png" alt="Media plate 07" loading="lazy"></div><div class="info"><span class="name">[07] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.08</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/08.png" alt="Media plate 08" loading="lazy"></div><div class="info"><span class="name">[08] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.09</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/09.png" alt="Media plate 09" loading="lazy"></div><div class="info"><span class="name">[09] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.10</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/10.png" alt="Media plate 10" loading="lazy"></div><div class="info"><span class="name">[10] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.11</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/11.png" alt="Media plate 11" loading="lazy"></div><div class="info"><span class="name">[11] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.12</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/12.png" alt="Media plate 12" loading="lazy"></div><div class="info"><span class="name">[12] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+    </div>
+
+    <div class="grid" data-page="2" hidden>
+      <div class="plate"><div class="cat">ME.13</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/13.png" alt="Media plate 13" loading="lazy"></div><div class="info"><span class="name">[13] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.14</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/14.png" alt="Media plate 14" loading="lazy"></div><div class="info"><span class="name">[14] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.15</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/15.png" alt="Media plate 15" loading="lazy"></div><div class="info"><span class="name">[15] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.16</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/16.png" alt="Media plate 16" loading="lazy"></div><div class="info"><span class="name">[16] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.17</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/17.png" alt="Media plate 17" loading="lazy"></div><div class="info"><span class="name">[17] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+      <div class="plate"><div class="cat">ME.18</div><div class="thumb-clip"><img class="thumb lightbox-trigger" src="assets/img/media/18.png" alt="Media plate 18" loading="lazy"></div><div class="info"><span class="name">[18] MEDIA</span><span class="meta">MEDIA<br>20XX</span></div></div>
+    </div>
+
+    <div class="pager" id="media-pager">
+      <div class="pager-controls">
+        <button class="page-arrow" id="media-prev" aria-label="Previous page">←</button>
+        <button class="page-arrow" id="media-pause" aria-label="Pause auto-advance">&#10073;&#10073;</button>
+        <button class="page-arrow" id="media-next" aria-label="Next page">→</button>
+      </div>
+      <div class="page-indicator" id="media-indicator">01 / 03</div>
     </div>
   </div>
 </section>
@@ -685,7 +742,7 @@ const zoomLevel = document.getElementById('zoom-level');
 const zoomInBtn = document.getElementById('zoom-in');
 const zoomOutBtn = document.getElementById('zoom-out');
 
-const ZOOM_MIN = 0.5, ZOOM_MAX = 1.5, ZOOM_STEP = 0.25, ZOOM_DEFAULT = 0.75;
+const ZOOM_MIN = 0.6, ZOOM_MAX = 2.0, ZOOM_STEP = 0.2, ZOOM_DEFAULT = 0.8;
 let currentZoom = ZOOM_DEFAULT;
 
 function applyZoom(){
@@ -720,8 +777,8 @@ function closeLightbox(){
   lightboxVideo.pause();
   lightboxVideo.src = '';
 }
-zoomInBtn.addEventListener('click', ()=>{ currentZoom = Math.min(ZOOM_MAX, currentZoom + ZOOM_STEP); applyZoom(); });
-zoomOutBtn.addEventListener('click', ()=>{ currentZoom = Math.max(ZOOM_MIN, currentZoom - ZOOM_STEP); applyZoom(); });
+zoomInBtn.addEventListener('click', ()=>{ flashRed(zoomInBtn); currentZoom = Math.min(ZOOM_MAX, currentZoom + ZOOM_STEP); applyZoom(); });
+zoomOutBtn.addEventListener('click', ()=>{ flashRed(zoomOutBtn); currentZoom = Math.max(ZOOM_MIN, currentZoom - ZOOM_STEP); applyZoom(); });
 document.querySelectorAll('.lightbox-trigger').forEach(el=>{
   el.addEventListener('click', ()=> openImageLightbox(el.src, el.alt));
 });
@@ -744,25 +801,111 @@ igScript.src = 'https://www.instagram.com/embed.js';
 igScript.async = true;
 document.body.appendChild(igScript);
 
+function flashRed(btn){
+  btn.classList.add('flash');
+  setTimeout(()=> btn.classList.remove('flash'), 300);
+}
+
 function setupPager(sectionId, prevId, nextId, indicatorId){
   const pages = Array.from(document.querySelectorAll('#'+sectionId+' .grid[data-page]'));
   const prevBtn = document.getElementById(prevId);
   const nextBtn = document.getElementById(nextId);
+  const pauseBtn = document.getElementById(sectionId+'-pause');
   const indicator = document.getElementById(indicatorId);
+  const timerEl = document.getElementById(sectionId+'-timer');
   if(!pages.length || !prevBtn || !nextBtn || !indicator) return;
   let current = 0;
-  function render(){
+  let paused = false;
+  const AUTO_MS = 6000;
+
+  function fadeInCurrentPage(){
+    const media = pages[current].querySelectorAll('.thumb');
+    media.forEach(el => el.classList.add('pre-fade'));
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        media.forEach(el => el.classList.remove('pre-fade'));
+      });
+    });
+  }
+
+  function render(withFade){
     pages.forEach((p, i) => p.hidden = (i !== current));
     indicator.textContent = String(current+1).padStart(2,'0') + ' / ' + String(pages.length).padStart(2,'0');
     prevBtn.disabled = current === 0;
     nextBtn.disabled = current === pages.length - 1;
+    if(withFade) fadeInCurrentPage();
   }
-  prevBtn.addEventListener('click', () => { if(current > 0){ current--; render(); } });
-  nextBtn.addEventListener('click', () => { if(current < pages.length - 1){ current++; render(); } });
-  render();
+
+  let timer = null;
+  let countdownTimer = null;
+  let secondsLeft = AUTO_MS / 1000;
+
+  function updateTimerDisplay(){
+    if(!timerEl || pages.length < 2) return;
+    if(paused){
+      timerEl.textContent = 'AUTOADV: [ Paused ]';
+      timerEl.classList.add('paused');
+    } else {
+      timerEl.textContent = 'AUTOADV: [ ' + secondsLeft + ' ]';
+      timerEl.classList.remove('paused');
+    }
+  }
+  function stopCountdown(){ if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; } }
+  function startCountdown(){
+    stopCountdown();
+    secondsLeft = AUTO_MS / 1000;
+    updateTimerDisplay();
+    countdownTimer = setInterval(()=>{
+      secondsLeft--;
+      if(secondsLeft <= 0) secondsLeft = AUTO_MS / 1000;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function stopAuto(){ if(timer){ clearInterval(timer); timer = null; } stopCountdown(); updateTimerDisplay(); }
+  function startAuto(){
+    if(pages.length < 2 || paused) return;
+    stopAuto();
+    timer = setInterval(() => {
+      current = (current + 1) % pages.length;
+      render(true);
+    }, AUTO_MS);
+    startCountdown();
+  }
+
+  prevBtn.addEventListener('click', () => {
+    flashRed(prevBtn);
+    if(current > 0){ current--; render(true); startAuto(); }
+  });
+  nextBtn.addEventListener('click', () => {
+    flashRed(nextBtn);
+    if(current < pages.length - 1){ current++; render(true); startAuto(); }
+  });
+
+  if(pauseBtn){
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.classList.toggle('paused', paused);
+      pauseBtn.innerHTML = paused ? '&#9654;' : '&#10073;&#10073;';
+      pauseBtn.setAttribute('aria-label', paused ? 'Resume auto-advance' : 'Pause auto-advance');
+      if(paused){ stopAuto(); updateTimerDisplay(); } else { startAuto(); }
+    });
+  }
+
+  const sectionEl = document.getElementById(sectionId);
+  if('IntersectionObserver' in window && sectionEl){
+    new IntersectionObserver((entries)=>{
+      entries.forEach(entry => entry.isIntersecting ? startAuto() : stopAuto());
+    }, {threshold:0.3}).observe(sectionEl);
+  } else {
+    startAuto();
+  }
+
+  render(false);
 }
 setupPager('work', 'work-prev', 'work-next', 'work-indicator');
 setupPager('video', 'video-prev', 'video-next', 'video-indicator');
+setupPager('media', 'media-prev', 'media-next', 'media-indicator');
 
 document.querySelectorAll('.navlinks a').forEach(el=>{
   el.addEventListener('click', ()=>{
