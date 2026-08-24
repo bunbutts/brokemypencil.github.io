@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Yeah Buddy Log">
+<meta name="apple-mobile-web-app-title" content="Yeah Buddy!">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0A0A0A">
-<title>Yeah Buddy Log</title>
+<title>Yeah Buddy!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -435,7 +435,7 @@
 <header>
   <div class="logo-box">YB</div>
   <div class="brand">
-    <div class="brand-name">Yeah Buddy Log</div>
+    <div class="brand-name">Yeah Buddy!</div>
     <div class="brand-sub">Light weight!</div>
   </div>
   <div class="header-actions">
@@ -569,6 +569,28 @@
         <button class="btn small" id="exportSyncBtn" style="align-self:flex-end;">Export Range (.json)</button>
         <button class="btn ghost small" id="exportTodaySyncBtn" style="align-self:flex-end;">Export Today Only</button>
       </div>
+      <hr class="hairline">
+      <div class="hint" style="margin-bottom:8px;">
+        No file handling at all: emails the range above as plain text in the message body. Only works for small
+        ranges — mail apps tend to cut off long bodies, so this is best for a day or two at a time.
+      </div>
+      <button class="btn ghost small" id="emailTextBtn">Email As Text</button>
+      <div class="hint" id="emailTextStatus" style="margin-top:6px;"></div>
+      <hr class="hairline">
+      <div class="hint" style="margin-bottom:8px;">
+        Or generate the text right here — no email needed, just copy it wherever you want to send it yourself.
+      </div>
+      <div class="row">
+        <button class="btn ghost small" id="generateJsonBtn">Generate JSON</button>
+        <button class="btn ghost small" id="generateDiscordBtn">Generate For Discord</button>
+      </div>
+      <div id="generateOutputWrap" style="display:none; margin-top:10px;">
+        <textarea id="generateOutputArea" rows="6" readonly style="width:100%; font-family:var(--font-body); font-size:11px; padding:8px; border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--bg); color:var(--text); resize:vertical;"></textarea>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn small" id="copyGeneratedBtn">Copy To Clipboard</button>
+        </div>
+        <div class="hint" id="generateStatus" style="margin-top:6px;"></div>
+      </div>
     </div>
 
     <div class="panel">
@@ -581,6 +603,11 @@
         <label class="btn ghost small" for="importSyncFile" style="cursor:pointer;">Choose File To Import</label>
         <input type="file" id="importSyncFile" accept="application/json" style="display:none;">
       </div>
+      <hr class="hairline">
+      <label class="field-label">Paste To Import</label>
+      <div class="hint" style="margin:4px 0 8px 0;">Got the JSON from an "Email As Text" message? Paste the copied text below.</div>
+      <textarea id="importPasteArea" rows="5" placeholder="Paste JSON text here..." style="width:100%; font-family:var(--font-body); font-size:12px; padding:8px; border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--bg); color:var(--text); resize:vertical;"></textarea>
+      <button class="btn small" id="importPasteBtn" style="margin-top:8px;">Import Pasted Text</button>
       <div id="syncSummary"></div>
     </div>
   </section>
@@ -821,7 +848,7 @@
   <div class="modal-box">
     <div class="panel-heading">Clear All Data</div>
     <p class="modal-text">
-      This permanently deletes everything stored in Yeah Buddy Log on this device — every logged session,
+      This permanently deletes everything stored in Yeah Buddy! on this device — every logged session,
       food entry, saved meal, your workout plan, and your nutrition targets. This can't be undone.
     </p>
     <p class="modal-text">
@@ -1078,9 +1105,11 @@
     },
     sync: {
       title: 'Sync',
-      short: 'Export a date range as a .json file on one device, then import (or drag it in) on another — it merges in new sessions and food entries without wiping anything already there.',
+      short: 'Export a date range as a .json file (or email it as text for small ranges), then import it on another device — it merges in without wiping anything already there.',
       full: `Built for logging on your phone at the gym and bringing it back to your desktop. Pick a From/To date range and export it as a .json, or use "Export Today Only" for a quick single-day grab.<br><br>
-        To bring data in, drag a .json file straight onto the drop zone (it lights up to confirm the drop is valid), or use "Choose File To Import." Importing is a merge, not an overwrite: new workout sessions get added, a session for a date/day you already have gets updated to the newer version, and food entries are matched by ID so nothing gets duplicated.<br><br>
+        No interest in file handling? "Email As Text" skips the file entirely — it puts the JSON directly in an email body you send to yourself. Only works for small ranges (mail apps cut off long messages), so it's best for a day or two. On the receiving end, copy the text out and use "Paste To Import" instead of choosing a file.<br><br>
+        "Generate JSON" and "Generate For Discord" do the same thing without opening email at all — they print the text right on the page with a Copy button. The Discord version wraps it in a code block (\`\`\`json ... \`\`\`) so it renders cleanly if you paste it into a Discord message, and it checks against Discord's ~2,000-character message limit first.<br><br>
+        To bring data in, drag a .json file straight onto the drop zone (it lights up to confirm the drop is valid), use "Choose File To Import," or paste text directly. Importing is always a merge, not an overwrite: new workout sessions get added, a session for a date/day you already have gets updated to the newer version, and food entries are matched by ID so nothing gets duplicated.<br><br>
         After importing, you get a summary of exactly what changed — how many sessions were added or updated, how many food entries were added, and the specific dates touched.`
     }
   };
@@ -1291,7 +1320,7 @@
     return toCSV(rows);
   }
   function buildWorkoutPlanTXT(){
-    let lines = ['YEAH BUDDY LOG — WORKOUT PLAN', ''];
+    let lines = ['YEAH BUDDY! — WORKOUT PLAN', ''];
     state.days.forEach(day=>{
       lines.push(day.name);
       day.exercises.forEach(ex=> lines.push('  - '+ex.name+' ('+catOf(ex.name)+') — '+ex.sets+' x '+ex.reps));
@@ -1352,23 +1381,27 @@
   document.getElementById('modalCancelBtn').addEventListener('click', closeClearModal);
   clearOverlay.addEventListener('click', e=>{ if(e.target===clearOverlay) closeClearModal(); });
 
+  async function buildFullBackupZip(){
+    const zip = new JSZip();
+    zip.folder('workouts').file('workout_history.csv', buildWorkoutHistoryCSV());
+    zip.folder('workouts').file('workout_plan.txt', buildWorkoutPlanTXT());
+    zip.folder('nutrition').file('nutrition_log.csv', buildNutritionLogCSV());
+    zip.folder('nutrition').file('targets.csv', buildTargetsCSV());
+    zip.folder('nutrition').file('favorites.csv', buildFavoritesCSV());
+    zip.folder('nutrition').file('meal_plan.csv', buildMealPlanCSV());
+    zip.folder('meals').file('meals.csv', buildMealsCSV());
+    return await zip.generateAsync({type:'blob'});
+  }
+
   document.getElementById('modalExportZipBtn').addEventListener('click', async ()=>{
     const statusEl = document.getElementById('modalStatus');
     if(typeof JSZip === 'undefined'){ statusEl.textContent = 'Zip library failed to load — check your connection.'; return; }
     statusEl.textContent = 'Building zip...';
     try{
-      const zip = new JSZip();
-      zip.folder('workouts').file('workout_history.csv', buildWorkoutHistoryCSV());
-      zip.folder('workouts').file('workout_plan.txt', buildWorkoutPlanTXT());
-      zip.folder('nutrition').file('nutrition_log.csv', buildNutritionLogCSV());
-      zip.folder('nutrition').file('targets.csv', buildTargetsCSV());
-      zip.folder('nutrition').file('favorites.csv', buildFavoritesCSV());
-      zip.folder('nutrition').file('meal_plan.csv', buildMealPlanCSV());
-      zip.folder('meals').file('meals.csv', buildMealsCSV());
-      const blob = await zip.generateAsync({type:'blob'});
+      const blob = await buildFullBackupZip();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'yeah_buddy_log_export.zip';
+      a.href = url; a.download = 'yeah_buddy_export.zip';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
       statusEl.textContent = 'Exported. You can now clear if you\'re ready.';
@@ -1663,7 +1696,7 @@
   document.getElementById('exportSessionBtn').addEventListener('click', ()=>{
     const date = document.getElementById('logDate').value || todayStr();
     const day = state.days[selectedDay];
-    let lines = ['YEAH BUDDY LOG — SESSION EXPORT', 'Date: '+fmtDate(date), 'Day: '+day.name, ''];
+    let lines = ['YEAH BUDDY! — SESSION EXPORT', 'Date: '+fmtDate(date), 'Day: '+day.name, ''];
     document.querySelectorAll('#exerciseList .exercise-block').forEach(block=>{
       lines.push(block.dataset.ex + ':');
       block.querySelectorAll('.set-row').forEach((row,i)=>{
@@ -1892,15 +1925,19 @@
     }
   }
 
-  function doSyncExport(fromDate, toDate){
+  function buildSyncPayload(fromDate, toDate){
     const entries = state.entries.filter(e=> e.date>=fromDate && e.date<=toDate);
     const foodLog = state.foodLog.filter(f=> f.date>=fromDate && f.date<=toDate);
-    const payload = {
+    return {
       type:'yeah-buddy-log-sync', version:1,
       exportedAt: new Date().toISOString(),
       range:{ from:fromDate, to:toDate },
       entries, foodLog
     };
+  }
+
+  function doSyncExport(fromDate, toDate){
+    const payload = buildSyncPayload(fromDate, toDate);
     downloadFile(`sync_${fromDate}_to_${toDate}.json`, JSON.stringify(payload, null, 2), 'application/json');
     setStatus('EXPORTED');
   }
@@ -1918,14 +1955,84 @@
     doSyncExport(today, today);
   });
 
-  async function processSyncFile(file){
-    const summaryEl = document.getElementById('syncSummary');
-    summaryEl.innerHTML = '<div class="hint">Reading file...</div>';
+  const EMAIL_TEXT_SAFE_LIMIT = 1500; // chars of raw JSON; leaves headroom for instructions + subject under the ~2000-char mailto safe zone
+
+  document.getElementById('emailTextBtn').addEventListener('click', ()=>{
+    const statusEl = document.getElementById('emailTextStatus');
+    const from = document.getElementById('syncFromDate').value;
+    const to = document.getElementById('syncToDate').value;
+    if(!from || !to){ statusEl.textContent = 'Pick a From and To date above first.'; return; }
+    const jsonText = JSON.stringify(buildSyncPayload(from, to));
+    if(jsonText.length > EMAIL_TEXT_SAFE_LIMIT){
+      statusEl.innerHTML = `This range is too big to email as text (${jsonText.length.toLocaleString()} chars — mail apps tend to cut off around 2,000).
+        Try a narrower date range, or use Export Range (.json) above instead.`;
+      return;
+    }
+    const subject = encodeURIComponent(`Yeah Buddy! Data — ${from} to ${to}`);
+    const bodyText = `Copy everything below this line, then paste it into the "Paste To Import" box on your other device.\n\n---\n\n` + jsonText;
+    window.location.href = `mailto:?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+    statusEl.textContent = 'Opened your email app — send it, then copy the JSON out on the other end.';
+  });
+
+  const DISCORD_SAFE_LIMIT = 1900; // chars of raw JSON; leaves room for ```json / ``` fencing under Discord's 2000-char message cap
+
+  function showGeneratedOutput(text){
+    document.getElementById('generateOutputWrap').style.display = 'block';
+    document.getElementById('generateOutputArea').value = text;
+    document.getElementById('generateStatus').textContent = '';
+  }
+
+  document.getElementById('generateJsonBtn').addEventListener('click', ()=>{
+    const from = document.getElementById('syncFromDate').value;
+    const to = document.getElementById('syncToDate').value;
+    if(!from || !to){
+      document.getElementById('generateOutputWrap').style.display = 'block';
+      document.getElementById('generateStatus').textContent = 'Pick a From and To date above first.';
+      return;
+    }
+    const jsonText = JSON.stringify(buildSyncPayload(from, to), null, 2);
+    showGeneratedOutput(jsonText);
+  });
+
+  document.getElementById('generateDiscordBtn').addEventListener('click', ()=>{
+    const from = document.getElementById('syncFromDate').value;
+    const to = document.getElementById('syncToDate').value;
+    if(!from || !to){
+      document.getElementById('generateOutputWrap').style.display = 'block';
+      document.getElementById('generateStatus').textContent = 'Pick a From and To date above first.';
+      return;
+    }
+    const jsonText = JSON.stringify(buildSyncPayload(from, to));
+    if(jsonText.length > DISCORD_SAFE_LIMIT){
+      document.getElementById('generateOutputWrap').style.display = 'block';
+      document.getElementById('generateOutputArea').value = '';
+      document.getElementById('generateStatus').textContent =
+        `Too big for one Discord message (${jsonText.length.toLocaleString()} chars — Discord caps messages around 2,000). Try a narrower date range.`;
+      return;
+    }
+    showGeneratedOutput('```json\n' + jsonText + '\n```');
+  });
+
+  document.getElementById('copyGeneratedBtn').addEventListener('click', async ()=>{
+    const area = document.getElementById('generateOutputArea');
+    const statusEl = document.getElementById('generateStatus');
+    if(!area.value){ statusEl.textContent = 'Nothing to copy yet.'; return; }
     try{
-      const text = await file.text();
+      await navigator.clipboard.writeText(area.value);
+      statusEl.textContent = 'Copied to clipboard!';
+    }catch(e){
+      area.select();
+      statusEl.textContent = 'Couldn\'t auto-copy — text is selected, use Cmd/Ctrl+C.';
+    }
+  });
+
+  async function processSyncPayload(text){
+    const summaryEl = document.getElementById('syncSummary');
+    summaryEl.innerHTML = '<div class="hint">Reading data...</div>';
+    try{
       const data = JSON.parse(text);
       if(!data || (!Array.isArray(data.entries) && !Array.isArray(data.foodLog))){
-        summaryEl.innerHTML = '<div class="hint">That file doesn\'t look like a Yeah Buddy Log export.</div>';
+        summaryEl.innerHTML = '<div class="hint">That doesn\'t look like a Yeah Buddy! export.</div>';
         return;
       }
       let addedEntries = 0, updatedEntries = 0, addedFood = 0, skippedFood = 0;
@@ -1961,8 +2068,14 @@
       renderHistory();
       setStatus('IMPORTED');
     }catch(err){
-      summaryEl.innerHTML = '<div class="hint">Import failed — file may be corrupted or not valid JSON.</div>';
+      summaryEl.innerHTML = '<div class="hint">Import failed — text may be corrupted or not valid JSON.</div>';
     }
+  }
+
+  async function processSyncFile(file){
+    document.getElementById('syncSummary').innerHTML = '<div class="hint">Reading file...</div>';
+    const text = await file.text();
+    await processSyncPayload(text);
   }
 
   document.getElementById('importSyncFile').addEventListener('change', async (e)=>{
@@ -1970,6 +2083,13 @@
     if(!file) return;
     await processSyncFile(file);
     e.target.value = '';
+  });
+
+  document.getElementById('importPasteBtn').addEventListener('click', async ()=>{
+    const raw = document.getElementById('importPasteArea').value.trim();
+    if(!raw){ document.getElementById('syncSummary').innerHTML = '<div class="hint">Paste the JSON text first.</div>'; return; }
+    await processSyncPayload(raw);
+    document.getElementById('importPasteArea').value = '';
   });
 
   const syncDropZone = document.getElementById('syncDropZone');
