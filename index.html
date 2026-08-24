@@ -685,7 +685,7 @@
     </div>
     <div class="foot-bottom">
       <span>ALLAN PARKER</span>
-      <span>[ REF-2026-90129 ]</span>
+      <a id="ref-link" href="assets/html/yeah_buddy_final.html" onclick="playRefAudio(event); return false;" style="color:inherit; text-decoration:none;">[ REF-2026-90129 ]</a>
     </div>
   </div>
 </footer>
@@ -984,6 +984,13 @@ if('IntersectionObserver' in window){
     });
   }, {threshold:0.6});
   document.querySelectorAll('.lightbox-trigger-video').forEach(v => videoObserver.observe(v));
+}
+
+function playRefAudio(e){
+  e.preventDefault();
+  const audio = new Audio('assets/audio/yeah_buddy.mp3');
+  audio.play().catch(()=>{});
+  audio.onended = function(){ window.location.href = 'assets/html/yeah_buddy_final.html'; };
 }
 </script>
 

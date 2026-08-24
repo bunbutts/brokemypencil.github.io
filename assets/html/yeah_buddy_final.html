@@ -1,0 +1,2903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yeah Buddy Log">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0A0A0A">
+<title>Yeah Buddy Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --panel:#FFFFFF; --surface:#FFFFFF;
+    --line:rgba(10,10,10,0.12); --line-strong:rgba(10,10,10,0.32);
+    --text:#0A0A0A; --text2:#5A5A57;
+    --btn:#1E3AFF; --btn-hover-bg:#E8FF00; --btn-hover-ink:#0A0A0A;
+    --good:#1E3AFF; --warn:#E8FF00;
+    --accent2:#E8FF00; --accent2-rgb:232,255,0;
+    --font-head:'Inter',Helvetica,Arial,sans-serif;
+    --font-body:'Inter',Helvetica,Arial,sans-serif;
+    --font-deco:'Inter',Helvetica,Arial,sans-serif;
+    --knob:#0A0A0A; --switch:rgba(10,10,10,0.32);
+    --radius:2px;
+    --fill:#F0F0EE;
+  }
+  body{ font-weight:500; }
+  .brand-name, .panel-heading, .exercise-name,
+  .stat-value, .meal-card-name, .day-detail-heading{
+    font-weight:900; letter-spacing:-0.01em;
+  }
+  .brand-sub, .tab, .field-label, .exercise-cat,
+  .lib-cat-title, .set-num, .ghost-hint, .hint,
+  .header-status, .status-bar, .bar-label, .bar-val,
+  .macro-bar-head, table.data-table th{ font-weight:700; }
+
+  /* logo block */
+  .logo-box{ background:var(--btn); color:#fff; border-color:var(--btn); }
+  .logo-box::before, .logo-box::after{ border-color:#fff; }
+
+  /* filled controls instead of outlined */
+  button.btn{
+    background:var(--btn); color:#fff; border-color:var(--btn); font-weight:800;
+  }
+  button.btn:hover{ background:var(--btn-hover-bg); color:var(--btn-hover-ink); border-color:var(--btn-hover-bg); }
+  button.btn.ghost{
+    background:var(--fill); color:var(--text); border-color:var(--fill); font-weight:700;
+  }
+  button.btn.ghost:hover{ background:var(--text); color:#fff; border-color:var(--text); }
+  .icon-btn{ background:var(--fill); color:var(--text); border-color:var(--fill); }
+  .icon-btn:hover{ background:var(--btn-hover-bg); color:var(--btn-hover-ink); border-color:var(--btn-hover-bg); }
+  .exercise-remove{ background:var(--fill); color:var(--text); border-color:var(--fill); }
+  .exercise-remove:hover{ background:var(--btn); color:#fff; border-color:var(--btn); }
+  .lib-chip{ background:var(--fill); color:var(--text); border-color:var(--fill); font-weight:700; }
+  .lib-chip:hover{ background:var(--btn); color:#fff; border-color:var(--btn); }
+  .seg{ border-color:var(--fill); }
+  .seg button{ background:var(--fill); border-color:#fff; color:var(--text); font-weight:700; }
+  .seg button.active{ background:var(--btn); color:#fff; }
+  .tab-help{ background:var(--fill); border-color:var(--fill); }
+
+  /* tab underline */
+  .tab.active{ border-bottom-color:var(--btn); }
+
+  /* calendar + tags: blue fill = white text, yellow fill = dark text */
+  .cal-cell.trained{ background:var(--btn); border-color:var(--btn); color:#fff; }
+  .cal-dot{ background:var(--accent2); }
+  .cal-cell.trained .cal-dot{ background:#fff; }
+  .pr-tag{ background:var(--accent2); border-color:var(--accent2); color:#0A0A0A; font-weight:800; }
+  .drop-zone{ background:var(--fill); border-color:var(--fill); }
+  .drop-zone.drag-over{ background:var(--btn); color:#fff; border-color:var(--btn); }
+  .stat-value.warn{
+    display:inline-block; color:#0A0A0A; background:var(--warn);
+    padding:2px 10px; border-radius:var(--radius);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background-color:var(--bg); color:var(--text); font-family:var(--font-body);
+    display:flex; flex-direction:column; overflow:hidden;
+    background-image:radial-gradient(circle, var(--line-strong) 1px, transparent 1px);
+    background-size:20px 20px;
+  }
+  ::selection{background:var(--btn); color:#0A0A0A;}
+
+  /* ---------- header ---------- */
+  header{
+    height:44px; flex:0 0 44px; display:flex; align-items:center; gap:12px;
+    padding:0 14px; padding-top:env(safe-area-inset-top); height:calc(44px + env(safe-area-inset-top));
+    flex:0 0 calc(44px + env(safe-area-inset-top));
+    border-bottom:1px solid var(--line-strong);
+    background:var(--panel);
+  }
+  .logo-box{
+    min-width:26px; height:26px; padding:0 4px; position:relative; border:1px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-head);
+    font-size:10px; font-weight:800; letter-spacing:.02em; flex:0 0 auto;
+  }
+  .logo-box::before,.logo-box::after{content:'';position:absolute;width:5px;height:5px;border-color:var(--text2);}
+  .logo-box::before{top:-1px;left:-1px;border-top:1px solid var(--text2);border-left:1px solid var(--text2);}
+  .logo-box::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--text2);border-right:1px solid var(--text2);}
+  .brand{display:flex;flex-direction:column;line-height:1.05;}
+  .brand-name{font-family:var(--font-head);font-weight:800;font-size:13px;letter-spacing:.06em;}
+  .brand-sub{font-family:var(--font-deco);font-size:9px;color:var(--text2);letter-spacing:.15em;text-transform:uppercase;}
+  .header-actions{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .header-status{font-family:var(--font-deco);font-size:10px;color:var(--text2);letter-spacing:.1em;text-transform:uppercase;}
+  .icon-btn{
+    background:transparent;border:1px solid var(--line-strong);color:var(--text2);
+    font-family:var(--font-deco);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    padding:5px 9px;border-radius:var(--radius);cursor:pointer;transition:.15s;
+  }
+  .icon-btn:hover{background:var(--btn-hover-bg);color:var(--btn-hover-ink);border-color:var(--btn-hover-bg);}
+
+  /* ---------- nav tabs ---------- */
+  nav.tabs{
+    flex:0 0 auto; display:flex; gap:0; border-bottom:1px solid var(--line-strong);
+    background:#0A0A0A; padding:0 14px; overflow-x:auto;
+  }
+  .tab{
+    font-family:var(--font-deco); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:#8A8A85; background:transparent; border:none; border-bottom:2px solid transparent;
+    padding:11px 14px; cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  .tab:hover{color:#FFFFFF;}
+  .tab.active{color:#FFFFFF; border-bottom-color:var(--btn);}
+  .tab-help{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:13px; height:13px; margin-left:6px; border:1px solid rgba(255,255,255,0.22); border-radius:50%;
+    font-size:8px; color:#8A8A85; vertical-align:middle; cursor:help; transition:.15s;
+  }
+  .tab-help:hover{border-color:var(--btn); color:var(--btn);}
+
+  /* ---------- sub tabs (within a view) ---------- */
+  .subtabs{
+    display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; border-bottom:1px solid var(--line-strong); padding-bottom:0;
+  }
+  .subtab{
+    font-family:var(--font-deco); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--text2); background:transparent; border:none; border-bottom:2px solid transparent;
+    padding:8px 12px; cursor:pointer; transition:.15s; font-weight:700;
+  }
+  .subtab:hover{color:var(--text);}
+  .subtab.active{color:var(--text); border-bottom-color:var(--btn);}
+  .subview{display:none;}
+  .subview.active{display:block;}
+  .qview{display:none;}
+  .qview.active{display:block;}
+
+  .help-popover{
+    position:fixed; z-index:50; width:260px; background:var(--surface); border:1px solid var(--line-strong);
+    border-radius:var(--radius); box-shadow:0 6px 18px rgba(0,0,0,0.4); padding:12px;
+  }
+  .help-popover-head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;
+    font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  }
+  .help-popover-body{font-family:var(--font-body); font-size:12px; color:var(--text2); line-height:1.5;}
+
+  .help-section{margin-bottom:16px;}
+  .help-section:last-child{margin-bottom:0;}
+  .help-section-title{font-family:var(--font-head); font-size:12px; font-weight:700; letter-spacing:.05em; margin-bottom:6px;}
+  .help-section-body{font-size:13px; color:var(--text2); line-height:1.6;}
+  .help-section-body ul{margin:6px 0 0 18px; padding:0;}
+  .help-section-body li{margin-bottom:4px;}
+
+  /* ---------- main ---------- */
+  main{flex:1; overflow-y:auto; padding:18px; padding-left:calc(18px + env(safe-area-inset-left)); padding-right:calc(18px + env(safe-area-inset-right));}
+  .view{display:none; max-width:900px; margin:0 auto;}
+  .view.active{display:block;}
+  .view.wide{max-width:1400px;}
+
+  .panel{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:14px;
+  }
+  .panel-heading{
+    font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--text2); margin:0 0 12px 0;
+    padding-bottom:8px; border-bottom:1px solid var(--line);
+  }
+
+  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border:1px solid var(--line-strong); border-radius:var(--radius); overflow:hidden;}
+  .seg button{
+    font-family:var(--font-deco); font-size:10px; letter-spacing:.03em; text-transform:uppercase;
+    background:transparent; color:var(--text2); border:none; border-right:1px solid var(--line-strong);
+    padding:8px 2px; cursor:pointer; transition:.15s; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button.active{background:var(--text); color:var(--bg);}
+  .seg button:hover:not(.active){color:var(--text);}
+
+  .row{display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+  label.field-label{font-family:var(--font-deco); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--text2);}
+  input[type=text],input[type=number],input[type=date],select{
+    background:var(--bg); border:1px solid var(--line-strong); color:var(--text);
+    font-family:var(--font-body); font-size:13px; padding:7px 8px; border-radius:var(--radius);
+    outline:none; transition:.15s;
+  }
+  input:focus,select:focus{border-color:var(--btn);}
+
+  button.btn{
+    font-family:var(--font-deco); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    background:transparent; color:var(--btn); border:1px solid var(--btn); border-radius:var(--radius);
+    padding:8px 14px; cursor:pointer; transition:.15s;
+  }
+  button.btn:hover{background:var(--btn-hover-bg); color:var(--btn-hover-ink); border-color:var(--btn-hover-bg);}
+  button.btn.ghost{color:var(--text2); border-color:var(--line-strong);}
+  button.btn.ghost:hover{background:var(--text); color:var(--bg); border-color:var(--text);}
+  button.btn.small{padding:4px 8px; font-size:9px;}
+
+  .exercise-block{border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:18px;}
+  .exercise-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .exercise-name{font-family:var(--font-head); font-size:12.5px; font-weight:700;}
+  .exercise-cat{font-family:var(--font-deco); font-size:9px; color:var(--text2); letter-spacing:.1em; text-transform:uppercase;}
+  .pr-tag{font-family:var(--font-deco); font-size:9px; color:var(--good); border:1px solid var(--good); border-radius:var(--radius); padding:2px 5px; letter-spacing:.08em;}
+  .set-col-headers{display:grid; grid-template-columns:26px 1fr 1fr auto; gap:8px; margin-bottom:6px;}
+  .set-row{display:grid; grid-template-columns:26px 1fr 1fr auto; gap:8px; align-items:center; margin-bottom:10px;}
+  .set-num{font-family:var(--font-deco); color:var(--text2); font-size:11px;}
+  .ghost-hint{font-family:var(--font-deco); font-size:9px; color:var(--text2); letter-spacing:.05em;}
+  .overload-increment{width:55px;}
+  .ex-remove-x{ font-size:13px; line-height:1; padding:4px 9px; }
+  .exercise-remove.ex-remove-x:hover{ background:#E4392F; color:#fff; border-color:#E4392F; }
+
+  .hairline{border:none; border-top:1px dotted var(--line-strong); margin:12px 0;}
+
+  /* stats */
+  .stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px;}
+  .stat-card{border:1px solid var(--line); border-radius:var(--radius); padding:12px; text-align:left;}
+  .stat-value{font-family:var(--font-head); font-size:22px; font-weight:800;}
+  .stat-label{font-family:var(--font-deco); font-size:9px; color:var(--text2); letter-spacing:.1em; text-transform:uppercase; margin-top:3px;}
+  .stat-value.good{color:var(--good);}
+
+  .bar-row{display:flex; align-items:center; gap:8px; margin-bottom:6px;}
+  .bar-label{width:110px; font-family:var(--font-deco); font-size:10px; color:var(--text2); flex:0 0 auto;}
+  .bar-track{flex:1; height:14px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .bar-fill{height:100%; background:var(--btn);}
+  .bar-val{font-family:var(--font-deco); font-size:10px; color:var(--text2); width:70px; text-align:right; flex:0 0 auto;}
+
+  table.data-table{width:100%; border-collapse:collapse;}
+  table.data-table th{
+    font-family:var(--font-deco); font-size:9px; color:var(--text2); text-transform:uppercase;
+    letter-spacing:.1em; text-align:left; padding:6px 8px; border-bottom:1px solid var(--line-strong);
+  }
+  table.data-table td{font-size:12px; padding:6px 8px; border-bottom:1px solid var(--line);}
+
+  /* calendar */
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .cal-dow{font-family:var(--font-deco); font-size:9px; color:var(--text2); text-align:center; padding:4px 0; letter-spacing:.05em;}
+  .cal-cell{aspect-ratio:1; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:var(--radius); font-family:var(--font-deco); font-size:10px; color:var(--text2); position:relative; cursor:pointer; transition:.15s;}
+  .cal-cell:not(.empty):hover{border-color:var(--btn);}
+  .cal-cell.empty{border-color:transparent; cursor:default;}
+  .cal-cell.trained{background:var(--btn); color:#0A0A0A; border-color:var(--btn); font-weight:700;}
+  .cal-cell.today{outline:1px solid var(--text);}
+  .cal-cell.selected{outline:2px solid var(--good);}
+  .cal-dot{position:absolute; bottom:2px; right:2px; width:5px; height:5px; border-radius:50%; background:#8FB8FF;}
+  .cal-cell.trained .cal-dot{background:#0A0A0A;}
+
+  /* library */
+  .lib-cat{margin-bottom:14px;}
+  .lib-cat-title{font-family:var(--font-deco); font-size:10px; color:var(--text2); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px;}
+  .lib-chip-row{display:flex; flex-wrap:wrap; gap:6px;}
+  .lib-chip{
+    font-family:var(--font-deco); font-size:10px; letter-spacing:.05em; border:1px solid var(--line-strong);
+    border-radius:var(--radius); padding:5px 8px; color:var(--text2); cursor:pointer; transition:.15s;
+  }
+  .lib-chip:hover{border-color:var(--btn); color:var(--text);}
+  .day-editor{border:1px solid var(--line); border-radius:var(--radius); padding:10px; margin-bottom:10px;}
+  .dayNameInput{
+    flex:1; background:transparent; border:none; border-bottom:1px dashed var(--line-strong);
+    color:var(--text); font-family:var(--font-head); font-size:12.5px; font-weight:700;
+    padding:2px 0; outline:none;
+  }
+  .dayNameInput:focus{border-bottom-color:var(--btn);}
+  #dayEditors{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; align-items:start;}
+  #dayEditors .day-editor{margin-bottom:0;}
+  #planDayEditors{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; align-items:start;}
+  #planDayEditors .day-editor{margin-bottom:0;}
+  .plan-item{display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:6px; padding:6px 0; border-bottom:1px solid var(--line);}
+  .plan-item:last-child{border-bottom:none;}
+  .plan-item > span:first-child{flex:1 1 100%; margin-right:auto;}
+  .plan-item-qty{width:55px;}
+  .plan-item-unit{
+    background:var(--bg); border:1px solid var(--line-strong); color:var(--text);
+    font-family:var(--font-body); font-size:11px; padding:5px 4px; border-radius:var(--radius); outline:none;
+  }
+  .day-ex-item{display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:6px 4px; border-bottom:1px solid var(--line); border-radius:var(--radius); transition:.15s;}
+  .day-ex-item:last-child{border-bottom:none;}
+  .day-ex-item:hover{background:var(--accent2);}
+  .day-ex-item.dragging-item{opacity:.4;}
+  .day-ex-item.drag-over-item{border-top:2px solid var(--accent2);}
+  .day-ex-handle{cursor:grab; color:var(--text2); font-size:14px; flex:0 0 auto; user-select:none; transition:.15s;}
+  .day-ex-item:hover .day-ex-handle{color:var(--btn);}
+  .day-ex-item:active .day-ex-handle{cursor:grabbing;}
+  .day-ex-name{flex:1 1 100%; margin-right:auto;}
+  .day-ex-sets{width:40px;}
+  .day-ex-reps{width:60px;}
+
+  /* saved workouts */
+  .saved-workout-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px;}
+  .saved-workout-card{
+    aspect-ratio:1; border:1px solid var(--line-strong); border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;
+    cursor:pointer; font-family:var(--font-head); font-weight:800; font-size:12px;
+    position:relative; transition:.15s; background:var(--surface); color:var(--text);
+  }
+  .saved-workout-card:hover{border-color:var(--btn);}
+  .saved-workout-card .swc-days{
+    position:absolute; bottom:6px; left:0; right:0; font-family:var(--font-deco); font-weight:400;
+    font-size:8px; color:var(--text2); letter-spacing:.05em; text-transform:uppercase;
+  }
+  .saved-workout-card.add-new{border-style:dashed; color:var(--text2); font-size:22px; font-weight:400;}
+  .saved-workout-card.add-new:hover{color:var(--btn); border-color:var(--btn);}
+  .saved-workout-card .swc-remove{
+    position:absolute; top:4px; right:4px; width:16px; height:16px; border-radius:50%;
+    background:var(--fill); color:var(--text2); font-family:var(--font-deco); font-size:9px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.15s;
+  }
+  .saved-workout-card .swc-remove:hover{background:var(--btn); color:#fff;}
+
+  .hint{font-family:var(--font-deco); font-size:10px; color:var(--text2); margin-top:6px; letter-spacing:.03em;}
+  .empty-note{font-family:var(--font-deco); font-size:11px; color:var(--text2); padding:14px; text-align:center; letter-spacing:.05em;}
+
+  /* drag & drop */
+  .lib-chip[draggable=true]{cursor:grab;}
+  .lib-chip.dragging{opacity:.4;}
+  .drop-zone{
+    border:1px dashed var(--line-strong); border-radius:var(--radius); padding:12px;
+    text-align:center; font-family:var(--font-deco); font-size:10px; color:var(--text2);
+    letter-spacing:.08em; text-transform:uppercase; margin-top:8px; transition:.15s;
+  }
+  .drop-zone.drag-over{border-color:var(--btn); color:var(--text); background:rgba(255,77,77,0.06);}
+  .sync-drop-zone{ padding:36px 16px; font-size:12px; }
+  .sync-drop-zone.drag-over{ background:var(--btn); color:#fff; border-color:var(--btn); border-style:solid; }
+  .day-editor.drag-over{border-color:var(--btn);}
+  .quick-lib{margin-top:10px;}
+  .exercise-remove{background:transparent;border:1px solid var(--line-strong);color:var(--text2);font-family:var(--font-deco);font-size:9px;padding:3px 7px;border-radius:var(--radius);cursor:pointer;transition:.15s;}
+  .exercise-remove:hover{border-color:var(--btn); color:var(--btn);}
+
+  /* macro bars */
+  .macro-bar-row{margin-bottom:10px;}
+  .macro-bar-head{display:flex; justify-content:space-between; font-family:var(--font-deco); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); margin-bottom:4px;}
+  .macro-bar-head b{color:var(--text); font-weight:700;}
+  .macro-track{height:10px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .macro-fill{height:100%;}
+  .macro-fill.cal{background:var(--btn);}
+  .macro-fill.protein{background:var(--good);}
+  .macro-fill.fat{background:var(--warn);}
+  .macro-fill.carb{background:#0A0A0A;}
+  .macro-fill.over{background:#FF3B3B;}
+
+  .export-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;}
+
+  /* meal creator */
+  .ingredient-row{display:grid; grid-template-columns:1.4fr .8fr .8fr .8fr .8fr auto; gap:6px; align-items:center; margin-bottom:6px;}
+  .ingredient-row input{width:100%;}
+  .meal-card{border:1px solid var(--line); border-radius:var(--radius); padding:12px; margin-bottom:10px;}
+  .meal-card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;}
+  .meal-card-name{font-family:var(--font-head); font-size:13px; font-weight:700;}
+  .meal-card-sub{font-family:var(--font-deco); font-size:9px; color:var(--text2); letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px;}
+  .meal-log-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;}
+  .meal-log-row input{width:100px;}
+
+  /* footer */
+  .status-bar{
+    flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:0 14px; padding-top:6px; padding-bottom:calc(6px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-strong); background:var(--panel);
+    font-family:var(--font-deco); font-size:9px; color:var(--text2); letter-spacing:.08em; text-transform:uppercase;
+  }
+
+  /* danger button + clear modal */
+  .btn-danger{
+    font-family:var(--font-deco); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    background:#E4392F; color:#fff; border:1px solid #E4392F; border-radius:var(--radius);
+    padding:6px 10px; cursor:pointer; transition:.15s; font-weight:800;
+  }
+  .btn-danger:hover{ background:#B7261E; border-color:#B7261E; }
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:100;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-box{
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius);
+    max-width:420px; width:100%; padding:18px; box-shadow:0 12px 32px rgba(0,0,0,0.35);
+  }
+  .modal-text{ font-size:13px; color:var(--text2); line-height:1.5; margin:0 0 10px 0; }
+  .modal-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+
+  /* ---------- mobile layout ---------- */
+  @media (max-width: 640px){
+    main{ padding:12px; padding-left:calc(12px + env(safe-area-inset-left)); padding-right:calc(12px + env(safe-area-inset-right)); }
+    .view, .view.wide{ max-width:100%; }
+    .panel{ padding:12px; }
+
+    /* stack field rows instead of squeezing them side by side */
+    .row{ flex-direction:column; align-items:stretch; gap:8px; }
+    .row > div{ width:100% !important; }
+    .row input, .row select, .row .seg{ width:100% !important; }
+    .row button{ width:100%; }
+
+    /* row variants that should stay inline even on mobile (icon-sized action pairs) */
+    .export-row{ flex-direction:row; flex-wrap:wrap; }
+    .export-row button{ width:auto; flex:1 1 auto; }
+    .meal-log-row{ flex-direction:row; flex-wrap:wrap; }
+    .meal-log-row input{ width:90px !important; }
+    .meal-log-row button{ width:auto; }
+
+    /* bigger tap targets, and 16px inputs to stop iOS auto-zoom on focus */
+    button.btn, button.btn.ghost, .icon-btn, .exercise-remove, .btn-danger{ min-height:40px; padding-top:10px; padding-bottom:10px; }
+    input, select{ min-height:40px; font-size:16px; }
+    .seg button{ min-height:38px; }
+
+    /* tables scroll horizontally instead of squeezing columns */
+    table.data-table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; white-space:nowrap; }
+
+    /* grids collapse to one column */
+    #dayEditors, #planDayEditors{ grid-template-columns:1fr; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    .ingredient-row{ grid-template-columns:1fr 1fr; row-gap:6px; }
+    .ingredient-row input{ min-height:36px; }
+
+    /* nav + subtabs: smaller padding so more fit before scrolling/wrapping */
+    .tab{ padding:10px 10px; font-size:10px; }
+    .subtab{ padding:8px 9px; font-size:9px; }
+    .brand-sub{ display:none; }
+
+    .modal-box{ width:calc(100% - 20px); }
+    .cal-grid{ gap:3px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-box">YB</div>
+  <div class="brand">
+    <div class="brand-name">Yeah Buddy Log</div>
+    <div class="brand-sub">Light weight!</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-danger" id="headerClearBtn">CLEAR</button>
+    <span class="header-status" id="headerStatus">READY</span>
+    <button class="icon-btn" id="headerHelpBtn" title="Help">?</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-view="log">Log<span class="tab-help" data-help="log" title="About this tab">?</span></button>
+  <button class="tab" data-view="stats">Stats<span class="tab-help" data-help="stats" title="About this tab">?</span></button>
+  <button class="tab" data-view="history">History<span class="tab-help" data-help="history" title="About this tab">?</span></button>
+  <button class="tab" data-view="nutrition">Nutrition<span class="tab-help" data-help="nutrition" title="About this tab">?</span></button>
+  <button class="tab" data-view="library">Library<span class="tab-help" data-help="library" title="About this tab">?</span></button>
+  <button class="tab" data-view="sync">Sync<span class="tab-help" data-help="sync" title="About this tab">?</span></button>
+  <button class="tab" data-view="help">Help</button>
+</nav>
+
+<div id="helpPopover" class="help-popover" style="display:none;">
+  <div class="help-popover-head">
+    <span id="helpPopoverTitle"></span>
+    <button class="exercise-remove" id="helpPopoverClose">X</button>
+  </div>
+  <div id="helpPopoverBody" class="help-popover-body"></div>
+</div>
+
+<main>
+
+  <!-- ============ LOG VIEW ============ -->
+  <section class="view active" id="view-log">
+    <div class="panel">
+      <div class="panel-heading">Session</div>
+      <div class="row">
+        <div>
+          <label class="field-label">Date</label><br>
+          <input type="date" id="logDate">
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <label class="field-label">Workout Day</label>
+          <div class="seg" id="daySeg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading" id="exercisesHeading">Exercises</div>
+      <div id="exerciseList"></div>
+      <div class="drop-zone" id="logDropZone">Drag an exercise from the library below to add it to today's session</div>
+      <details class="quick-lib">
+        <summary class="field-label" style="cursor:pointer;">+ Exercise Library</summary>
+        <div id="quickLibChips" style="margin-top:8px;"></div>
+      </details>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="saveSessionBtn">Save Session</button>
+      <button class="btn ghost" id="exportSessionBtn">Export Session (.txt)</button>
+    </div>
+    <span class="hint" id="saveHint"></span>
+  </section>
+
+  <!-- ============ STATS VIEW ============ -->
+  <section class="view" id="view-stats">
+    <div class="panel">
+      <div class="panel-heading">This Week</div>
+      <div class="stat-grid" id="weeklySummary"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading">Rest Status</div>
+      <div id="restStatus"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading">Volume — Last 6 Sessions</div>
+      <div id="volumeBars"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading">Best Lifts</div>
+      <table class="data-table" id="prTable">
+        <thead><tr><th>Exercise</th><th>Best Weight</th><th>Reps</th><th>Date</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <section class="view" id="view-history">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;">
+        <div class="panel-heading" style="border:none; margin:0;" id="calMonthLabel">Month</div>
+        <div>
+          <button class="btn ghost small" id="calPrev">&larr; PREV</button>
+          <button class="btn ghost small" id="calNext">NEXT &rarr;</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="hint">Filled = trained · dot = food logged. Click a day for details.</div>
+    </div>
+    <div class="panel" id="dayDetailPanel" style="display:none;">
+      <div class="panel-heading" id="dayDetailHeading">Day Detail</div>
+      <div id="dayDetailBody"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-heading">Session Log</div>
+      <table class="data-table" id="historyTable">
+        <thead><tr><th>Date</th><th>Day</th><th>Exercises</th><th>Calories</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="export-row">
+        <button class="btn ghost small" id="exportHistoryBtn">Export Workout History (.csv)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SYNC VIEW ============ -->
+  <section class="view" id="view-sync">
+    <div class="panel">
+      <div class="panel-heading">Export A Range</div>
+      <div class="hint" style="margin-bottom:10px;">
+        Logged on your phone at the gym? Export a date range as a .json file, then bring it to your other device.
+      </div>
+      <div class="row">
+        <div>
+          <label class="field-label">From</label><br>
+          <input type="date" id="syncFromDate">
+        </div>
+        <div>
+          <label class="field-label">To</label><br>
+          <input type="date" id="syncToDate">
+        </div>
+        <button class="btn small" id="exportSyncBtn" style="align-self:flex-end;">Export Range (.json)</button>
+        <button class="btn ghost small" id="exportTodaySyncBtn" style="align-self:flex-end;">Export Today Only</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">Import Data</div>
+      <div class="hint" style="margin-bottom:10px;">
+        Drop a .json export here, or use the button below. It merges in without wiping anything already saved on this device.
+      </div>
+      <div class="drop-zone sync-drop-zone" id="syncDropZone">Drag a .json file here to import</div>
+      <div class="row" style="margin-top:10px;">
+        <label class="btn ghost small" for="importSyncFile" style="cursor:pointer;">Choose File To Import</label>
+        <input type="file" id="importSyncFile" accept="application/json" style="display:none;">
+      </div>
+      <div id="syncSummary"></div>
+    </div>
+  </section>
+
+  <!-- ============ NUTRITION VIEW ============ -->
+  <section class="view wide" id="view-nutrition">
+    <div class="panel">
+      <div class="panel-heading">Targets</div>
+      <label class="field-label">Preset</label>
+      <div class="seg" id="presetSeg" style="margin:6px 0 12px 0;"></div>
+      <div class="row">
+        <div>
+          <label class="field-label">Calorie Goal</label><br>
+          <input type="number" id="calorieGoalInput" style="width:110px;">
+        </div>
+        <div>
+          <label class="field-label">Protein (g)</label><br>
+          <input type="number" id="proteinGoalInput" style="width:90px;">
+        </div>
+        <div>
+          <label class="field-label">Fat (g)</label><br>
+          <input type="number" id="fatGoalInput" style="width:90px;">
+        </div>
+        <div>
+          <label class="field-label">Carbs (g)</label><br>
+          <input type="number" id="carbGoalInput" style="width:90px;">
+        </div>
+      </div>
+      <div class="hint">Presets auto-fill grams from your calorie goal. Editing a gram field manually switches to Custom.</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">Today's Progress</div>
+      <div>
+        <label class="field-label">Date</label><br>
+        <input type="date" id="nutDate" style="margin-bottom:10px;">
+      </div>
+      <div id="macroBars"></div>
+      <hr class="hairline">
+      <table class="data-table" id="foodTable">
+        <thead><tr><th>Food</th><th>Serving</th><th>Cal</th><th>Prot</th><th>Fat</th><th>Carb</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="export-row">
+        <button class="btn ghost small" id="exportNutritionBtn">Export Nutrition Log (.csv)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="subtabs" id="quickAccessSubtabs" style="margin-bottom:10px;">
+        <button class="subtab active" data-qview="favorites">Favorite Foods</button>
+        <button class="subtab" data-qview="savedmeals">Saved Meals</button>
+        <button class="subtab" data-qview="savedplans">Saved Meal Plans</button>
+      </div>
+
+      <div class="qview active" id="qview-favorites">
+        <div class="hint" style="margin-bottom:8px;">Click a favorite to fill the Log Food form, or drag it onto a Meal Plan day.</div>
+        <div id="favoriteChips" class="lib-chip-row"></div>
+      </div>
+
+      <div class="qview" id="qview-savedmeals">
+        <div class="row" style="justify-content:flex-end; margin-bottom:8px;">
+          <div>
+            <label class="field-label">Log Date</label><br>
+            <input type="date" id="mealLogDate">
+          </div>
+        </div>
+        <div id="savedMeals"></div>
+      </div>
+
+      <div class="qview" id="qview-savedplans">
+        <div class="row">
+          <input type="text" id="savePlanName" placeholder="Plan name (e.g. Cutting Week)" style="flex:1; min-width:200px;">
+          <button class="btn small" id="savePlanBtn">Save Current Plan</button>
+        </div>
+        <hr class="hairline">
+        <div id="savedPlansList"></div>
+      </div>
+    </div>
+
+    <div class="subtabs" id="nutritionSubtabs">
+      <button class="subtab active" data-subview="logfood">Log Food</button>
+      <button class="subtab" data-subview="mealcreator">Meal Creator</button>
+      <button class="subtab" data-subview="mealplan">Meal Plan</button>
+    </div>
+
+    <div class="subview active" id="subview-logfood">
+      <div class="panel">
+        <div class="panel-heading">Log Food</div>
+        <div class="row">
+          <input type="text" id="foodName" placeholder="Food name" style="flex:1; min-width:140px;">
+          <input type="number" id="foodCal" placeholder="Calories" style="width:80px;">
+          <input type="number" id="foodProtein" placeholder="Protein g" style="width:80px;">
+          <input type="number" id="foodFat" placeholder="Fat g" style="width:80px;">
+          <input type="number" id="foodCarb" placeholder="Carbs g" style="width:80px;">
+        </div>
+        <div class="row">
+          <div>
+            <label class="field-label">Serving Size</label><br>
+            <input type="number" id="foodServingSize" placeholder="1" style="width:80px;">
+          </div>
+          <div>
+            <label class="field-label">Unit</label>
+            <div class="seg" id="foodUnitSeg" style="width:400px; max-width:100%;"></div>
+          </div>
+        </div>
+        <div class="hint">Enter the calories/macros above for 1 serving of this size (e.g. 150g, or 1 cup).</div>
+        <div class="row" style="margin-top:8px;">
+          <div>
+            <label class="field-label">Qty Had</label><br>
+            <input type="number" id="foodQty" placeholder="1" style="width:80px;">
+          </div>
+          <div>
+            <label class="field-label">Qty Unit</label>
+            <div class="seg" id="foodQtyUnitSeg" style="width:400px; max-width:100%;"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn small" id="addFoodBtn" style="align-self:flex-end;">Add</button>
+          <button class="btn ghost small" id="starFoodBtn" style="align-self:flex-end;">☆ Save As Favorite</button>
+        </div>
+        <div class="hint">Qty converts to servings automatically when units match (e.g. serving 1 cup, qty 8 tbsp = 0.5 servings). Same unit as serving? Qty just multiplies directly.</div>
+      </div>
+    </div>
+
+    <div class="subview" id="subview-mealcreator">
+      <div class="panel">
+        <div class="panel-heading">Meal Creator</div>
+        <div class="row">
+          <input type="text" id="mealName" placeholder="Meal name (e.g. Chicken &amp; Rice Batch)" style="flex:1; min-width:200px;">
+        </div>
+        <div id="ingredientRows"></div>
+        <button class="btn ghost small" id="addIngredientBtn">+ Add Ingredient</button>
+        <hr class="hairline">
+        <div id="mealTotalsPreview" class="ghost-hint" style="margin-bottom:10px;"></div>
+        <button class="btn" id="saveMealBtn">Save Meal</button>
+      </div>
+    </div>
+
+    <div class="subview" id="subview-mealplan">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;">
+          <div class="panel-heading" style="border:none; margin:0;">Meal Plan</div>
+          <div>
+            <label class="field-label">Log Plan To Date</label><br>
+            <input type="date" id="planLogDate">
+          </div>
+        </div>
+        <div class="hint" style="margin-bottom:10px;">Drag a favorite food chip onto a day to plan it out. Each day can be logged to any date at once.</div>
+        <div id="planDayEditors"></div>
+        <div class="export-row">
+          <button class="btn small" id="addPlanDayBtn">+ Add Plan Day</button>
+          <button class="btn ghost small" id="goSavePlanBtn">Save This Plan As...</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIBRARY VIEW ============ -->
+  <section class="view wide" id="view-library">
+    <div class="panel">
+      <div class="panel-heading">Exercise Library</div>
+      <div id="libraryCats"></div>
+      <hr class="hairline">
+      <div class="row">
+        <input type="text" id="newExName" placeholder="New exercise name" style="flex:1; min-width:160px;">
+        <select id="newExCat"></select>
+        <button class="btn small" id="addExBtn">Add To Library</button>
+      </div>
+      <hr class="hairline">
+      <label class="field-label">Training Style (default sets/reps for new exercises)</label>
+      <div class="seg" id="trainingStyleSeg" style="width:400px; max-width:100%; margin:6px 0 8px 0;"></div>
+      <div class="hint">
+        These are generic starting points based on common training averages found online — not personalized advice.
+        Sets/reps still edit per-exercise below, and results vary by individual; adjust based on your own experience, recovery, and goals.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;">
+        <div class="panel-heading" style="border:none; margin:0;">Saved Workouts</div>
+      </div>
+      <div class="hint" style="margin-bottom:10px;">Click a program to load it into your workout days (with a confirm first), or save your current setup as a new one.</div>
+      <div class="saved-workout-grid" id="savedWorkoutGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">Edit Workout Days</div>
+      <div class="hint" style="margin-bottom:10px;">Drag an exercise chip from the library onto a day to add it, or use the dropdown. Click a day's name to rename it. Sets/reps are editable per exercise.</div>
+      <div id="dayEditors"></div>
+      <div class="export-row">
+        <button class="btn small" id="addDayBtn">+ Add Workout Day</button>
+        <button class="btn ghost small" id="exportPlanBtn">Export Workout Plan (.txt)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="workoutLoadModalOverlay" style="display:none;">
+    <div class="modal-box">
+      <div class="panel-heading">Load Workout Program</div>
+      <p class="modal-text" id="workoutLoadModalText"></p>
+      <p class="modal-text">This replaces your current workout days. Your logged history stays untouched.</p>
+      <div class="modal-actions">
+        <button class="btn ghost" id="workoutLoadCancelBtn">Cancel</button>
+        <button class="btn" id="workoutLoadConfirmBtn">Load It</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="workoutSaveModalOverlay" style="display:none;">
+    <div class="modal-box">
+      <div class="panel-heading">Save Current Workout</div>
+      <p class="modal-text">Name your current workout days so you can swap back to them later.</p>
+      <input type="text" id="workoutSaveNameInput" placeholder="e.g. Cutting PPL" style="width:100%; margin-bottom:10px;">
+      <div class="modal-actions">
+        <button class="btn ghost" id="workoutSaveCancelBtn">Cancel</button>
+        <button class="btn" id="workoutSaveConfirmBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HELP VIEW ============ -->
+  <section class="view" id="view-help">
+    <div class="panel">
+      <div class="panel-heading">Help &amp; Guide</div>
+      <div id="helpFullContent"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="status-bar">
+  <span id="footerStatus">BLOAT MAXXING</span>
+  <span>STORED LOCALLY · NOTHING UPLOADED</span>
+</div>
+
+<div class="modal-overlay" id="clearModalOverlay" style="display:none;">
+  <div class="modal-box">
+    <div class="panel-heading">Clear All Data</div>
+    <p class="modal-text">
+      This permanently deletes everything stored in Yeah Buddy Log on this device — every logged session,
+      food entry, saved meal, your workout plan, and your nutrition targets. This can't be undone.
+    </p>
+    <p class="modal-text">
+      If you want a backup first, export everything below as a .zip before clearing.
+    </p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalExportZipBtn">Export All Data (.zip)</button>
+    </div>
+    <hr class="hairline">
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancelBtn">Cancel</button>
+      <button class="btn-danger" id="modalConfirmClearBtn">Clear Everything</button>
+    </div>
+    <div class="hint" id="modalStatus" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  // ---------- storage shim (plain localStorage, works fully offline / standalone) ----------
+  const STORAGE_PREFIX = 'yeahBuddyLog:';
+  const storage = {
+    async get(key){
+      try{
+        const raw = localStorage.getItem(STORAGE_PREFIX + key);
+        return raw!=null ? { key, value: raw } : null;
+      }catch(e){ throw e; }
+    },
+    async set(key, value){
+      try{
+        localStorage.setItem(STORAGE_PREFIX + key, value);
+        return { key, value };
+      }catch(e){ throw e; }
+    },
+    async delete(key){
+      try{
+        localStorage.removeItem(STORAGE_PREFIX + key);
+        return { key, deleted:true };
+      }catch(e){ throw e; }
+    }
+  };
+
+  const CATS = ["Compound Lifts","Chest","Back","Shoulders","Arms","Forearms","Abs","Legs"];
+
+  const DEFAULT_LIBRARY = {
+    "Compound Lifts": ["Squat","Deadlift","Bench Press","Overhead Press","Cable/DB Row"],
+    Chest: ["Incline DB Press","Incline DB Bench","DB Bench","Cable Fly","Push-ups"],
+    Back: ["Lat Pulldown / Pull-ups","Cable Row","Chin-ups"],
+    Shoulders: ["Seated DB Shoulder Press","Lateral Raise","Push Press / Arnold Press"],
+    Arms: ["Triceps Pushdown","Biceps Curl","Triceps Extension","DB Curl","Hammer Curl","Skull Crushers"],
+    Forearms: ["Wrist Curl","Reverse Wrist Curl","Farmer's Carry"],
+    Abs: ["Cable Crunch","Machine Crunch"],
+    Legs: ["Leg Press","Front Squat","Romanian Deadlift","Leg Curl","Leg Extension","Calf Raise"]
+  };
+
+  function catOf(name){
+    for(const c of CATS){ if((DEFAULT_LIBRARY[c]||[]).includes(name)) return c; }
+    if(state.library){
+      for(const c of CATS){ if((state.library[c]||[]).includes(name)) return c; }
+    }
+    return "Other";
+  }
+
+  // Moves the classic compound lifts into "Compound Lifts" for anyone whose saved
+  // library predates that category, so it appears without losing their customizations.
+  function migrateLibraryCategories(){
+    if(!state.library["Compound Lifts"]) state.library["Compound Lifts"] = [];
+    const compoundMoves = ["Squat","Deadlift","Bench Press","Overhead Press","Cable/DB Row"];
+    compoundMoves.forEach(name=>{
+      CATS.forEach(c=>{
+        if(c!=="Compound Lifts" && state.library[c]){
+          const idx = state.library[c].indexOf(name);
+          if(idx>=0) state.library[c].splice(idx,1);
+        }
+      });
+      if(!state.library["Compound Lifts"].includes(name)) state.library["Compound Lifts"].push(name);
+    });
+  }
+
+  // exercise-day helper: normalizes old plain-string exercise entries into {name,sets,reps}
+  function normExercise(ex){
+    if(typeof ex === 'string') return { name: ex, sets: 3, reps: '8-12' };
+    return { name: ex.name, sets: ex.sets ?? 3, reps: ex.reps ?? '8-12' };
+  }
+  function normDays(days){
+    return (days||[]).map(d=> ({ name:d.name, exercises:(d.exercises||[]).map(normExercise) }));
+  }
+
+  const REP_PRESETS = {
+    Hypertrophy:   { sets:3, reps:'8-12' },
+    Powerlifting:  { sets:5, reps:'3-5' },
+    Powerbuilding: { sets:4, reps:'6-10' }
+  };
+
+  const DEFAULT_DAYS = [
+    { name:"Day 1 — Chest & Arms", exercises:[
+      {name:"Bench Press",sets:4,reps:"8-10"},{name:"Incline DB Press",sets:3,reps:"10-12"},{name:"Overhead Press",sets:3,reps:"10-12"},
+      {name:"Cable/DB Row",sets:3,reps:"10-12"},{name:"Lateral Raise",sets:3,reps:"12-15"},{name:"Triceps Pushdown",sets:3,reps:"10-15"},
+      {name:"Biceps Curl",sets:3,reps:"10-15"},{name:"Squat",sets:2,reps:"8-10"},{name:"Cable Crunch",sets:3,reps:"15-20"}
+    ]},
+    { name:"Day 2 — Chest, Back & Forearms", exercises:[
+      {name:"Incline DB Bench",sets:4,reps:"8-12"},{name:"Deadlift",sets:2,reps:"6-8"},{name:"Seated DB Shoulder Press",sets:3,reps:"10-12"},
+      {name:"Lat Pulldown / Pull-ups",sets:3,reps:"10-12"},{name:"Cable Fly",sets:3,reps:"12-15"},{name:"Triceps Extension",sets:3,reps:"10-15"},
+      {name:"DB Curl",sets:3,reps:"10-15"},{name:"Wrist Curl",sets:3,reps:"15-20"},{name:"Reverse Wrist Curl",sets:3,reps:"15-20"}
+    ]},
+    { name:"Day 3 — Upper Volume + Abs", exercises:[
+      {name:"Bench Press",sets:4,reps:"8-12"},{name:"Leg Press",sets:2,reps:"10-12"},{name:"Push Press / Arnold Press",sets:3,reps:"10-12"},
+      {name:"Cable Row",sets:3,reps:"10-12"},{name:"Hammer Curl",sets:3,reps:"10-15"},{name:"Skull Crushers",sets:3,reps:"10-15"},
+      {name:"Farmer's Carry",sets:3,reps:"30-40 sec"},{name:"Cable Crunch",sets:3,reps:"15-20"}
+    ]}
+  ];
+
+  const DEFAULT_SAVED_WORKOUTS = [
+    { id:"builtin-ppl", name:"PPL", builtIn:true, days:[
+      { name:"Push", exercises:[
+        {name:"Bench Press",sets:4,reps:"8"},{name:"Overhead Press",sets:3,reps:"10"},{name:"Incline DB Press",sets:3,reps:"10"},
+        {name:"Lateral Raise",sets:3,reps:"15"},{name:"Triceps Pushdown",sets:3,reps:"12"},{name:"Skull Crushers",sets:3,reps:"12"}
+      ]},
+      { name:"Pull", exercises:[
+        {name:"Deadlift",sets:3,reps:"6"},{name:"Lat Pulldown / Pull-ups",sets:4,reps:"10"},{name:"Cable/DB Row",sets:3,reps:"10"},
+        {name:"Biceps Curl",sets:3,reps:"12"},{name:"Hammer Curl",sets:3,reps:"12"},{name:"Wrist Curl",sets:3,reps:"15"}
+      ]},
+      { name:"Legs", exercises:[
+        {name:"Squat",sets:4,reps:"8"},{name:"Romanian Deadlift",sets:3,reps:"10"},{name:"Leg Press",sets:3,reps:"12"},
+        {name:"Leg Curl",sets:3,reps:"12"},{name:"Leg Extension",sets:3,reps:"12"},{name:"Calf Raise",sets:4,reps:"15"}
+      ]}
+    ]},
+    { id:"builtin-brosplit", name:"Bro Split", builtIn:true, days:[
+      { name:"Chest", exercises:[
+        {name:"Bench Press",sets:4,reps:"10"},{name:"Incline DB Press",sets:3,reps:"10"},{name:"DB Bench",sets:3,reps:"12"},{name:"Cable Fly",sets:3,reps:"12"}
+      ]},
+      { name:"Back", exercises:[
+        {name:"Deadlift",sets:3,reps:"6"},{name:"Lat Pulldown / Pull-ups",sets:4,reps:"10"},{name:"Cable Row",sets:3,reps:"10"},{name:"Cable/DB Row",sets:3,reps:"10"}
+      ]},
+      { name:"Shoulders", exercises:[
+        {name:"Overhead Press",sets:4,reps:"8"},{name:"Seated DB Shoulder Press",sets:3,reps:"10"},{name:"Lateral Raise",sets:4,reps:"15"},{name:"Push Press / Arnold Press",sets:3,reps:"10"}
+      ]},
+      { name:"Arms", exercises:[
+        {name:"Biceps Curl",sets:3,reps:"12"},{name:"Hammer Curl",sets:3,reps:"12"},{name:"Triceps Pushdown",sets:3,reps:"12"},
+        {name:"Skull Crushers",sets:3,reps:"12"},{name:"Wrist Curl",sets:3,reps:"15"}
+      ]},
+      { name:"Legs", exercises:[
+        {name:"Squat",sets:4,reps:"8"},{name:"Leg Press",sets:3,reps:"12"},{name:"Front Squat",sets:3,reps:"10"},
+        {name:"Leg Curl",sets:3,reps:"12"},{name:"Calf Raise",sets:4,reps:"15"}
+      ]}
+    ]},
+    { id:"builtin-5x5", name:"5x5", builtIn:true, days:[
+      { name:"Workout A", exercises:[
+        {name:"Squat",sets:5,reps:"5"},{name:"Bench Press",sets:5,reps:"5"},{name:"Cable/DB Row",sets:5,reps:"5"}
+      ]},
+      { name:"Workout B", exercises:[
+        {name:"Squat",sets:5,reps:"5"},{name:"Overhead Press",sets:5,reps:"5"},{name:"Deadlift",sets:1,reps:"5"}
+      ]}
+    ]},
+    { id:"builtin-basicbb", name:"Basic Bodybuilding", builtIn:true, days: JSON.parse(JSON.stringify(DEFAULT_DAYS)) }
+  ];
+
+  let state = {
+    library: JSON.parse(JSON.stringify(DEFAULT_LIBRARY)),
+    days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+    entries: [],   // {date, dayIndex, dayName, exercises:[{name, sets:[{weight,reps}]}]}
+    foodLog: [],   // {id, date, name, calories, protein, fat, carbs, qty, unit}
+    meals: [],     // {id, name, ingredients:[{name,weight,calories,protein,fat,carbs}]}
+    favorites: [], // {id, name, calories, protein, fat, carbs, unit}
+    mealPlan: [{ name:'Day 1', items:[], lastLogged:null }], // items: {id, name, calories, protein, fat, carbs, unit, qty}
+    savedMealPlans: [], // {id, name, savedAt, days:[{name, items:[...]}]}
+    savedWorkouts: JSON.parse(JSON.stringify(DEFAULT_SAVED_WORKOUTS)), // {id, name, builtIn?, days:[{name,exercises:[{name,sets,reps}]}]}
+    trainingStyle: 'Hypertrophy',
+    targets: { preset:'Balanced', calorieGoal:2400, proteinG:180, fatG:80, carbG:240 }
+  };
+  let selectedDay = 0;
+  let calMonthOffset = 0;
+  const UNIT_LABELS = { amount:'Amount', grams:'Grams', ml:'ML', cups:'Cups', tbsp:'Tbsp', tsp:'Tsp' };
+  const UNIT_ABBR = { amount:'unit(s)', grams:'g', ml:'ml', cups:'cup(s)', tbsp:'tbsp', tsp:'tsp' };
+  const UNIT_FAMILY = { amount:'count', grams:'weight', ml:'volume', cups:'volume', tbsp:'volume', tsp:'volume' };
+  const VOLUME_TO_ML = { ml:1, cups:240, tbsp:15, tsp:5 };
+  function toCommonBase(value, unit){
+    return UNIT_FAMILY[unit]==='volume' ? value*(VOLUME_TO_ML[unit]||1) : value;
+  }
+  // Computes how many servings a "had" amount represents, converting units when compatible
+  // (e.g. serving = 1 cup, had = 8 tbsp -> 0.5 servings). Falls back to a plain multiplier
+  // when the units aren't from the same family (e.g. grams vs. cups can't convert).
+  function computeServingRatio(qty, qtyUnit, servingSize, servingUnit){
+    qty = parseFloat(qty)||0;
+    servingSize = parseFloat(servingSize)||1;
+    if(UNIT_FAMILY[qtyUnit]===UNIT_FAMILY[servingUnit]){
+      const sBase = toCommonBase(servingSize, servingUnit);
+      return sBase ? toCommonBase(qty, qtyUnit)/sBase : 0;
+    }
+    return qty; // incompatible units: treat qty as a plain multiplier of servings
+  }
+  function formatServing(servingSize, unit){
+    const size = (servingSize==null || servingSize==='') ? 1 : servingSize;
+    return size + ' ' + (UNIT_ABBR[unit]||'');
+  }
+  const PRESETS = {
+    'Balanced':   {p:0.30, f:0.30, c:0.40},
+    'Keto':       {p:0.25, f:0.70, c:0.05},
+    'High Protein': {p:0.40, f:0.30, c:0.30},
+    'Fat Heavy':  {p:0.20, f:0.55, c:0.25}
+  };
+
+  function todayStr(){ return new Date().toISOString().slice(0,10); }
+  function fmtDate(d){ return new Date(d+"T00:00:00").toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+
+  function setStatus(msg){
+    document.getElementById('headerStatus').textContent = msg;
+    clearTimeout(setStatus._t);
+    setStatus._t = setTimeout(()=>{ document.getElementById('headerStatus').textContent = 'READY'; }, 2200);
+  }
+
+  // ---------- help content ----------
+  const HELP_CONTENT = {
+    log: {
+      title: 'Log',
+      short: 'Log your sets for the day. Pick a workout day, and previous weights/reps show as ghost placeholders. Drag exercises from the library to add extras, and hit Save Session when done.',
+      full: `Pick which of your 3 workout days you're doing, then fill in weight and reps per set. Your last session's numbers show as faint placeholders so you can see if you're progressing. "+ Add Set" copies your last set's numbers forward to save typing.<br><br>
+        Once an exercise has a previous session on record, a small Progressive Overload control appears under it: type an amount and hit "+ Overload" to fill every set with last time's weight plus that amount (reps carry over unchanged). If it's too heavy, hit "Undo" to snap every set right back to last session's exact numbers — no compounding, it always recalculates fresh from your history.<br><br>
+        Need an exercise that's not in today's plan? Drag it in from the "+ Exercise Library" section at the bottom, or drop it on the drop zone. Every exercise block has a REMOVE button if you added something by mistake.<br><br>
+        A green PR tag appears next to a set if it beats your all-time best weight for that exercise.<br><br>
+        Save Session stores everything for that date. Export Session gives you a quick .txt summary of today's numbers.`
+    },
+    stats: {
+      title: 'Stats',
+      short: 'Weekly totals: volume lifted, average calories, and workouts completed. Also shows your rest-day status, a recent volume chart, and your all-time best lift per exercise.',
+      full: `This Week shows your total training volume (weight × reps, summed across all sets), your average daily calories from your Nutrition log, and how many of your 3 planned sessions you've completed in the last 7 days.<br><br>
+        Rest Status tells you how long it's been since your last logged session, and flags it if you've gone unusually long without training.<br><br>
+        The volume bars chart your last 6 sessions so you can see the trend at a glance. Best Lifts lists your all-time heaviest set for every exercise in your plan.`
+    },
+    history: {
+      title: 'History',
+      short: 'A calendar of your training. Trained days are highlighted, a small dot means food was logged that day. Click any day to see full details and jump to edit it.',
+      full: `The calendar highlights every day you logged a workout. A small dot in the corner of a day means food was logged that day too — so you can see workout and nutrition activity at a glance, even on days with no training.<br><br>
+        Click any day to open its detail panel below the calendar: full exercise/set breakdown and meals eaten, with buttons to jump straight to the Log or Nutrition tab pre-filled with that date so you can edit it.<br><br>
+        The Session Log table lists every workout chronologically, and you can export your full workout history as a .csv for backup or spreadsheets.`
+    },
+    nutrition: {
+      title: 'Nutrition',
+      short: 'Set a calorie goal and macro targets, log food with quantity/unit scaling, save favorites and meals, and drag-plan what you\'ll eat across days.',
+      full: `Set your daily calorie goal, then choose a macro preset — Balanced, Keto, High Protein, or Fat Heavy — and it calculates protein/fat/carb grams for you automatically from your calorie goal. Edit any gram field directly and it switches to Custom.<br><br>
+        Log Food lets you add items by name with calories/protein/fat/carbs, plus a Serving Size (Amount, Grams, ML, Cups, Tbsp, or Tsp) and a Qty Had — which can be entered in its own unit, converting automatically when compatible (e.g. serving 1 cup, qty 8 tbsp = 0.5 servings). Same unit as the serving? Qty just multiplies straight through.<br><br>
+        Favorite Foods and Saved Meals sit together above the sub-tabs, switchable with their own small tab pair — star a food to save it, or build a batch meal in Meal Creator and it lands in Saved Meals.<br><br>
+        Meal Plan lets you drag favorite foods onto planned days, then log a whole day's plan to any date in one click — each day remembers when it was last logged. Save a whole plan as a named template under Saved Meal Plans to switch between routines (e.g. cutting vs. bulk).<br><br>
+        Today's Progress bars total everything logged for the selected date against your targets, turning red if you go over. Export your nutrition log as a .csv anytime.`
+    },
+    library: {
+      title: 'Library',
+      short: 'Your exercise database, a Training Style preset for default sets/reps, Saved Workouts you can swap between, and the day editor itself.',
+      full: `The Exercise Library holds every exercise you can use, grouped by category (Chest, Back, Shoulders, Arms, Forearms, Abs, Legs). Add a brand new exercise anytime with the form at the bottom.<br><br>
+        Training Style sets the default sets/reps used whenever you add a new exercise to a day — Hypertrophy, Powerlifting, or Powerbuilding. These are generic averages pulled from common training knowledge, not personalized advice — always adjust for yourself.<br><br>
+        Saved Workouts sits between the library and your day editor: click a program square to load it in (with a confirm first, so a stray tap can't wipe your setup), or hit the + card to save your current days as a new one. PPL, Bro Split, 5x5, and Basic Bodybuilding come built in.<br><br>
+        Below that, each workout day is editable — drag a chip from the library onto a day to add it, set its sets/reps right there, remove any exercise, or use the dropdown as an alternative to dragging. Grab the ⠿ handle on any exercise to drag and reorder it within its day. Export Workout Plan gives you a readable .txt of your full structure with sets/reps included.`
+    },
+    sync: {
+      title: 'Sync',
+      short: 'Export a date range as a .json file on one device, then import (or drag it in) on another — it merges in new sessions and food entries without wiping anything already there.',
+      full: `Built for logging on your phone at the gym and bringing it back to your desktop. Pick a From/To date range and export it as a .json, or use "Export Today Only" for a quick single-day grab.<br><br>
+        To bring data in, drag a .json file straight onto the drop zone (it lights up to confirm the drop is valid), or use "Choose File To Import." Importing is a merge, not an overwrite: new workout sessions get added, a session for a date/day you already have gets updated to the newer version, and food entries are matched by ID so nothing gets duplicated.<br><br>
+        After importing, you get a summary of exactly what changed — how many sessions were added or updated, how many food entries were added, and the specific dates touched.`
+    }
+  };
+
+  function showHelpPopover(key, anchorEl){
+    const data = HELP_CONTENT[key];
+    if(!data) return;
+    const pop = document.getElementById('helpPopover');
+    document.getElementById('helpPopoverTitle').textContent = data.title;
+    document.getElementById('helpPopoverBody').textContent = data.short;
+    pop.style.display = 'block';
+    const rect = anchorEl.getBoundingClientRect();
+    const popW = 260;
+    let left = Math.min(rect.left, window.innerWidth - popW - 12);
+    left = Math.max(8, left);
+    pop.style.left = left + 'px';
+    pop.style.top = (rect.bottom + 8) + 'px';
+  }
+  function hideHelpPopover(){ document.getElementById('helpPopover').style.display = 'none'; }
+
+  document.querySelectorAll('.tab-help').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      showHelpPopover(el.dataset.help, el);
+    });
+  });
+  document.getElementById('helpPopoverClose').addEventListener('click', hideHelpPopover);
+  document.addEventListener('click', e=>{
+    const pop = document.getElementById('helpPopover');
+    if(pop.style.display==='block' && !pop.contains(e.target) && !e.target.classList.contains('tab-help')){
+      hideHelpPopover();
+    }
+  });
+
+  document.getElementById('headerHelpBtn').addEventListener('click', ()=>{
+    switchTab('help');
+    renderHelpFull();
+  });
+
+  function renderHelpFull(){
+    const wrap = document.getElementById('helpFullContent');
+    wrap.innerHTML = '';
+    Object.values(HELP_CONTENT).forEach(section=>{
+      const div = document.createElement('div');
+      div.className = 'help-section';
+      div.innerHTML = `<div class="help-section-title">${section.title}</div><div class="help-section-body">${section.full}</div>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  // ---------- storage ----------
+  async function loadAll(){
+    try{
+      const cfg = await storage.get('config');
+      if(cfg && cfg.value){
+        const v = JSON.parse(cfg.value);
+        state.library = v.library || state.library;
+        state.days = normDays(v.days || state.days);
+      }
+    }catch(e){}
+    try{
+      const en = await storage.get('entries');
+      if(en && en.value){ state.entries = JSON.parse(en.value); }
+    }catch(e){}
+    try{
+      const fl = await storage.get('foodLog');
+      if(fl && fl.value){ state.foodLog = JSON.parse(fl.value); }
+    }catch(e){}
+    try{
+      const tg = await storage.get('targets');
+      if(tg && tg.value){ state.targets = Object.assign(state.targets, JSON.parse(tg.value)); }
+    }catch(e){}
+    try{
+      const ml = await storage.get('meals');
+      if(ml && ml.value){ state.meals = JSON.parse(ml.value); }
+    }catch(e){}
+    try{
+      const fv = await storage.get('favorites');
+      if(fv && fv.value){ state.favorites = JSON.parse(fv.value); }
+    }catch(e){}
+    try{
+      const mp = await storage.get('mealPlan');
+      if(mp && mp.value){ state.mealPlan = JSON.parse(mp.value); }
+    }catch(e){}
+    try{
+      const sp = await storage.get('savedMealPlans');
+      if(sp && sp.value){ state.savedMealPlans = JSON.parse(sp.value); }
+    }catch(e){}
+    try{
+      const sw = await storage.get('savedWorkouts');
+      if(sw && sw.value){ state.savedWorkouts = JSON.parse(sw.value); }
+    }catch(e){}
+    try{
+      const ts = await storage.get('trainingStyle');
+      if(ts && ts.value){ state.trainingStyle = ts.value; }
+    }catch(e){}
+    migrateLibraryCategories();
+  }
+  async function saveConfig(){
+    try{ await storage.set('config', JSON.stringify({library:state.library, days:state.days})); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveEntries(){
+    try{ await storage.set('entries', JSON.stringify(state.entries)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveFoodLog(){
+    try{ await storage.set('foodLog', JSON.stringify(state.foodLog)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveTargets(){
+    try{ await storage.set('targets', JSON.stringify(state.targets)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveMeals(){
+    try{ await storage.set('meals', JSON.stringify(state.meals)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveFavorites(){
+    try{ await storage.set('favorites', JSON.stringify(state.favorites)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveSavedWorkouts(){
+    try{ await storage.set('savedWorkouts', JSON.stringify(state.savedWorkouts)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveTrainingStyle(){
+    try{ await storage.set('trainingStyle', state.trainingStyle); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveMealPlan(){
+    try{ await storage.set('mealPlan', JSON.stringify(state.mealPlan)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+  async function saveSavedMealPlans(){
+    try{ await storage.set('savedMealPlans', JSON.stringify(state.savedMealPlans)); }
+    catch(e){ setStatus('SAVE FAILED'); }
+  }
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('view-'+t.dataset.view).classList.add('active');
+      if(t.dataset.view==='stats') renderStats();
+      if(t.dataset.view==='history') renderHistory();
+      if(t.dataset.view==='library') renderLibrary();
+      if(t.dataset.view==='nutrition') renderNutrition();
+      if(t.dataset.view==='sync') renderSync();
+      if(t.dataset.view==='help') renderHelpFull();
+    });
+  });
+
+  // ---------- nutrition sub-tabs ----------
+  function switchSubtab(name){
+    document.querySelectorAll('#nutritionSubtabs .subtab').forEach(x=> x.classList.toggle('active', x.dataset.subview===name));
+    document.querySelectorAll('.subview').forEach(x=> x.classList.toggle('active', x.id==='subview-'+name));
+  }
+  document.querySelectorAll('#nutritionSubtabs .subtab').forEach(t=>{
+    t.addEventListener('click', ()=> switchSubtab(t.dataset.subview));
+  });
+  document.getElementById('goSavePlanBtn').addEventListener('click', ()=>{
+    switchQview('savedplans');
+    renderSavedPlans();
+    document.getElementById('savePlanName').focus();
+  });
+
+  // ---------- quick access mini-tabs (Favorite Foods / Saved Meals / Saved Meal Plans) ----------
+  function switchQview(name){
+    document.querySelectorAll('#quickAccessSubtabs .subtab').forEach(x=> x.classList.toggle('active', x.dataset.qview===name));
+    document.querySelectorAll('.qview').forEach(x=> x.classList.toggle('active', x.id==='qview-'+name));
+  }
+  document.querySelectorAll('#quickAccessSubtabs .subtab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      switchQview(t.dataset.qview);
+      if(t.dataset.qview==='savedplans') renderSavedPlans();
+    });
+  });
+
+  // ---------- export helper ----------
+  function downloadFile(filename, content, mime){
+    const blob = new Blob([content], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  function csvEscape(v){
+    if(v==null) return '';
+    const s = String(v);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }
+  function toCSV(rows){
+    return rows.map(r=> r.map(csvEscape).join(',')).join('\n');
+  }
+
+  // ---------- CSV builders (shared by single exports + zip) ----------
+  function buildWorkoutHistoryCSV(){
+    const rows = [['Date','Day','Exercise','Set','Weight','Reps']];
+    [...state.entries].sort((a,b)=> a.date<b.date?-1:1).forEach(e=>{
+      e.exercises.forEach(ex=> ex.sets.forEach((s,i)=>{
+        rows.push([e.date, e.dayName, ex.name, i+1, s.weight??'', s.reps??'']);
+      }));
+    });
+    return toCSV(rows);
+  }
+  function buildWorkoutPlanTXT(){
+    let lines = ['YEAH BUDDY LOG — WORKOUT PLAN', ''];
+    state.days.forEach(day=>{
+      lines.push(day.name);
+      day.exercises.forEach(ex=> lines.push('  - '+ex.name+' ('+catOf(ex.name)+') — '+ex.sets+' x '+ex.reps));
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+  function buildNutritionLogCSV(){
+    const rows = [['Date','Food','Serving Size','Serving Unit','Qty Had','Qty Unit','Calories','Protein(g)','Fat(g)','Carbs(g)']];
+    [...state.foodLog].sort((a,b)=> a.date<b.date?-1:1).forEach(f=>{
+      rows.push([f.date, f.name, f.servingSize??'', UNIT_LABELS[f.unit]||'', f.qty??'', UNIT_LABELS[f.qtyUnit||f.unit]||'', f.calories??'', f.protein??'', f.fat??'', f.carbs??'']);
+    });
+    return toCSV(rows);
+  }
+  function buildTargetsCSV(){
+    const t = state.targets;
+    const rows = [['Preset','Calorie Goal','Protein (g)','Fat (g)','Carbs (g)']];
+    rows.push([t.preset, t.calorieGoal, t.proteinG, t.fatG, t.carbG]);
+    return toCSV(rows);
+  }
+  function buildMealsCSV(){
+    const rows = [['Meal','Ingredient','Weight (g)','Calories','Protein(g)','Fat(g)','Carbs(g)']];
+    state.meals.forEach(meal=>{
+      meal.ingredients.forEach(i=>{
+        rows.push([meal.name, i.name, i.weight, i.calories, i.protein, i.fat, i.carbs]);
+      });
+    });
+    return toCSV(rows);
+  }
+  function buildFavoritesCSV(){
+    const rows = [['Name','Serving Size','Unit','Calories','Protein(g)','Fat(g)','Carbs(g)']];
+    state.favorites.forEach(f=>{
+      rows.push([f.name, f.servingSize??'', UNIT_LABELS[f.unit]||f.unit, f.calories, f.protein, f.fat, f.carbs]);
+    });
+    return toCSV(rows);
+  }
+  function buildMealPlanCSV(){
+    const rows = [['Plan Day','Food','Serving Size','Serving Unit','Qty Had','Qty Unit','Calories','Protein(g)','Fat(g)','Carbs(g)']];
+    state.mealPlan.forEach(day=>{
+      day.items.forEach(i=>{
+        const qtyUnit = i.qtyUnit || i.unit;
+        const m = computeServingRatio(i.qty, qtyUnit, i.servingSize, i.unit);
+        rows.push([day.name, i.name, i.servingSize??'', UNIT_LABELS[i.unit]||i.unit, i.qty, UNIT_LABELS[qtyUnit]||qtyUnit,
+          Math.round(i.calories*m), Math.round(i.protein*m), Math.round(i.fat*m), Math.round(i.carbs*m)]);
+      });
+    });
+    return toCSV(rows);
+  }
+
+  // ---------- clear / export-all modal ----------
+  const clearOverlay = document.getElementById('clearModalOverlay');
+  function openClearModal(){
+    document.getElementById('modalStatus').textContent = '';
+    clearOverlay.style.display = 'flex';
+  }
+  function closeClearModal(){ clearOverlay.style.display = 'none'; }
+  document.getElementById('headerClearBtn').addEventListener('click', openClearModal);
+  document.getElementById('modalCancelBtn').addEventListener('click', closeClearModal);
+  clearOverlay.addEventListener('click', e=>{ if(e.target===clearOverlay) closeClearModal(); });
+
+  document.getElementById('modalExportZipBtn').addEventListener('click', async ()=>{
+    const statusEl = document.getElementById('modalStatus');
+    if(typeof JSZip === 'undefined'){ statusEl.textContent = 'Zip library failed to load — check your connection.'; return; }
+    statusEl.textContent = 'Building zip...';
+    try{
+      const zip = new JSZip();
+      zip.folder('workouts').file('workout_history.csv', buildWorkoutHistoryCSV());
+      zip.folder('workouts').file('workout_plan.txt', buildWorkoutPlanTXT());
+      zip.folder('nutrition').file('nutrition_log.csv', buildNutritionLogCSV());
+      zip.folder('nutrition').file('targets.csv', buildTargetsCSV());
+      zip.folder('nutrition').file('favorites.csv', buildFavoritesCSV());
+      zip.folder('nutrition').file('meal_plan.csv', buildMealPlanCSV());
+      zip.folder('meals').file('meals.csv', buildMealsCSV());
+      const blob = await zip.generateAsync({type:'blob'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'yeah_buddy_log_export.zip';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      statusEl.textContent = 'Exported. You can now clear if you\'re ready.';
+    }catch(e){
+      statusEl.textContent = 'Export failed — nothing was cleared.';
+    }
+  });
+
+  document.getElementById('modalConfirmClearBtn').addEventListener('click', async ()=>{
+    const statusEl = document.getElementById('modalStatus');
+    statusEl.textContent = 'Clearing...';
+    const keys = ['config','entries','foodLog','targets','meals','favorites','mealPlan','savedMealPlans','savedWorkouts','trainingStyle'];
+    for(const k of keys){
+      try{ await storage.delete(k, false); }catch(e){ /* key may not exist yet */ }
+    }
+    statusEl.textContent = 'Cleared. Reloading...';
+    setTimeout(()=> location.reload(), 400);
+  });
+
+  // ---------- LOG VIEW ----------
+  function renderDaySeg(){
+    const seg = document.getElementById('daySeg');
+    seg.innerHTML = '';
+    state.days.forEach((d,i)=>{
+      const b = document.createElement('button');
+      b.textContent = 'DAY ' + (i+1);
+      if(i===selectedDay) b.classList.add('active');
+      b.addEventListener('click', ()=>{ selectedDay = i; renderDaySeg(); renderExerciseList(); });
+      seg.appendChild(b);
+    });
+  }
+
+  function lastEntryFor(exName, beforeDate){
+    const list = state.entries
+      .filter(e=> e.exercises.some(ex=>ex.name===exName) && (!beforeDate || e.date < beforeDate))
+      .sort((a,b)=> a.date < b.date ? 1 : -1);
+    if(!list.length) return null;
+    const ex = list[0].exercises.find(x=>x.name===exName);
+    return { date:list[0].date, sets: ex.sets };
+  }
+
+  function bestWeightFor(exName){
+    let best = null;
+    state.entries.forEach(e=>{
+      const ex = e.exercises.find(x=>x.name===exName);
+      if(!ex) return;
+      ex.sets.forEach(s=>{
+        if(s.weight!=null && (!best || s.weight > best.weight)){ best = {weight:s.weight, reps:s.reps, date:e.date}; }
+      });
+    });
+    return best;
+  }
+
+  function renderExerciseList(){
+    const day = state.days[selectedDay];
+    document.getElementById('exercisesHeading').textContent = day.name;
+    const wrap = document.getElementById('exerciseList');
+    wrap.innerHTML = '';
+    day.exercises.forEach(ex=> wrap.appendChild(buildExerciseBlock(ex.name, ex)));
+    renderQuickLibChips();
+  }
+
+  function buildExerciseBlock(exName, target){
+    const dateVal = document.getElementById('logDate').value || todayStr();
+    const prev = lastEntryFor(exName, dateVal);
+    const best = bestWeightFor(exName);
+    const block = document.createElement('div');
+    block.className = 'exercise-block';
+    block.dataset.ex = exName;
+
+    const head = document.createElement('div');
+    head.className = 'exercise-head';
+    const targetBadge = target ? `<span class="ghost-hint" style="margin-left:8px;">Target: ${target.sets} x ${target.reps}</span>` : '';
+    head.innerHTML = `<div><div class="exercise-name">${exName}${targetBadge}</div><div class="exercise-cat">${catOf(exName)}</div></div>`;
+    const rmX = document.createElement('button');
+    rmX.className = 'exercise-remove ex-remove-x'; rmX.textContent = '✕';
+    rmX.title = 'Remove this exercise';
+    rmX.addEventListener('click', ()=> block.remove());
+    head.appendChild(rmX);
+    block.appendChild(head);
+
+    const colHeadRow = document.createElement('div');
+    colHeadRow.className = 'set-col-headers';
+    colHeadRow.innerHTML = `<span></span><span class="field-label">Weight</span><span class="field-label">Reps</span><span></span>`;
+    block.appendChild(colHeadRow);
+
+    const setsWrap = document.createElement('div');
+    setsWrap.className = 'sets-wrap';
+    block.appendChild(setsWrap);
+
+    const numSets = (prev && prev.sets.length) ? prev.sets.length : (target ? target.sets : 3);
+    for(let i=0;i<numSets;i++){
+      addSetRow(setsWrap, i, prev && prev.sets[i] ? prev.sets[i] : null, best);
+    }
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn ghost small';
+    addBtn.textContent = '+ ADD SET';
+    addBtn.addEventListener('click', ()=>{
+      const lastRow = setsWrap.lastElementChild;
+      let carry = null;
+      if(lastRow){
+        const w = lastRow.querySelector('.weightInput').value;
+        const r = lastRow.querySelector('.repsInput').value;
+        if(w!=='' || r!=='') carry = { weight: w!==''?parseFloat(w):null, reps: r!==''?parseInt(r):null };
+      }
+      addSetRow(setsWrap, setsWrap.children.length, carry, best, !!carry);
+    });
+    block.appendChild(addBtn);
+
+    if(prev){
+      const g = document.createElement('div');
+      g.className = 'ghost-hint';
+      g.style.marginTop = '6px';
+      g.textContent = 'Prev (' + fmtDate(prev.date) + '): ' + prev.sets.map(s=> (s.weight??'-')+'x'+(s.reps??'-')).join(', ');
+      block.appendChild(g);
+
+      const overloadRow = document.createElement('div');
+      overloadRow.className = 'row';
+      overloadRow.style.marginTop = '6px';
+      overloadRow.style.alignItems = 'center';
+
+      const incInput = document.createElement('input');
+      incInput.type = 'number'; incInput.className = 'overload-increment';
+      incInput.value = '5'; incInput.min = '0'; incInput.step = 'any';
+      incInput.title = 'Amount to add to last session\'s weight';
+      overloadRow.appendChild(incInput);
+
+      const applyBtn = document.createElement('button');
+      applyBtn.className = 'btn ghost small';
+      applyBtn.textContent = '+ Overload';
+      applyBtn.title = 'Fill every set with last session\'s weight plus this amount';
+      applyBtn.addEventListener('click', ()=>{
+        const inc = parseFloat(incInput.value);
+        const increment = isNaN(inc) ? 0 : Math.max(0, inc);
+        [...setsWrap.children].forEach((row, i)=>{
+          const ps = prev.sets[i];
+          if(!ps) return;
+          const wInput = row.querySelector('.weightInput');
+          const rInput = row.querySelector('.repsInput');
+          if(ps.weight!=null){ wInput.value = ps.weight + increment; wInput.dispatchEvent(new Event('input')); }
+          if(ps.reps!=null){ rInput.value = ps.reps; }
+        });
+        setStatus('OVERLOAD APPLIED');
+      });
+      overloadRow.appendChild(applyBtn);
+
+      const undoBtn = document.createElement('button');
+      undoBtn.className = 'btn ghost small';
+      undoBtn.textContent = 'Undo';
+      undoBtn.title = 'Revert every set back to last session\'s exact numbers';
+      undoBtn.addEventListener('click', ()=>{
+        [...setsWrap.children].forEach((row, i)=>{
+          const ps = prev.sets[i];
+          if(!ps) return;
+          const wInput = row.querySelector('.weightInput');
+          const rInput = row.querySelector('.repsInput');
+          wInput.value = ps.weight!=null ? ps.weight : '';
+          rInput.value = ps.reps!=null ? ps.reps : '';
+          wInput.dispatchEvent(new Event('input'));
+        });
+        setStatus('OVERLOAD UNDONE');
+      });
+      overloadRow.appendChild(undoBtn);
+
+      block.appendChild(overloadRow);
+    }
+    return block;
+  }
+
+  function addExerciseToLog(exName){
+    const wrap = document.getElementById('exerciseList');
+    if([...wrap.querySelectorAll('.exercise-block')].some(b=>b.dataset.ex===exName)){
+      setStatus('ALREADY ADDED'); return;
+    }
+    wrap.appendChild(buildExerciseBlock(exName));
+  }
+
+  function allLibraryExercises(){
+    const list = [];
+    CATS.forEach(c=> (state.library[c]||[]).forEach(n=> list.push({name:n, cat:c})));
+    return list;
+  }
+
+  function renderQuickLibChips(){
+    const wrap = document.getElementById('quickLibChips');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+    CATS.forEach(c=>{
+      const items = state.library[c]||[];
+      if(!items.length) return;
+      const catBox = document.createElement('div');
+      catBox.className = 'lib-cat';
+      const t = document.createElement('div'); t.className='lib-cat-title'; t.textContent = c;
+      catBox.appendChild(t);
+      const row = document.createElement('div'); row.className='lib-chip-row';
+      items.forEach(n=> row.appendChild(makeDraggableChip(n)));
+      catBox.appendChild(row);
+      wrap.appendChild(catBox);
+    });
+  }
+
+  function makeDraggableChip(name){
+    const chip = document.createElement('span');
+    chip.className = 'lib-chip';
+    chip.textContent = name;
+    chip.draggable = true;
+    chip.addEventListener('dragstart', e=>{
+      e.dataTransfer.setData('text/plain', name);
+      chip.classList.add('dragging');
+    });
+    chip.addEventListener('dragend', ()=> chip.classList.remove('dragging'));
+    chip.addEventListener('click', ()=> addExerciseToLog(name));
+    chip.title = 'Click or drag to add';
+    return chip;
+  }
+
+  // drop zone on the Log tab
+  const logDropZone = document.getElementById('logDropZone');
+  logDropZone.addEventListener('dragover', e=>{ e.preventDefault(); logDropZone.classList.add('drag-over'); });
+  logDropZone.addEventListener('dragleave', ()=> logDropZone.classList.remove('drag-over'));
+  logDropZone.addEventListener('drop', e=>{
+    e.preventDefault(); logDropZone.classList.remove('drag-over');
+    const name = e.dataTransfer.getData('text/plain');
+    if(name) addExerciseToLog(name);
+  });
+
+  function addSetRow(container, idx, prevSet, best, fillDirect){
+    const row = document.createElement('div');
+    row.className = 'set-row';
+    const num = document.createElement('div');
+    num.className = 'set-num';
+    num.textContent = (idx+1)+'.';
+    row.appendChild(num);
+
+    const wInput = document.createElement('input');
+    wInput.type = 'number'; wInput.className = 'weightInput';
+    wInput.placeholder = prevSet && prevSet.weight!=null ? String(prevSet.weight) : 'weight';
+    if(fillDirect && prevSet && prevSet.weight!=null) wInput.value = prevSet.weight;
+    row.appendChild(wInput);
+
+    const rInput = document.createElement('input');
+    rInput.type = 'number'; rInput.className = 'repsInput';
+    rInput.placeholder = prevSet && prevSet.reps!=null ? String(prevSet.reps) : 'reps';
+    if(fillDirect && prevSet && prevSet.reps!=null) rInput.value = prevSet.reps;
+    row.appendChild(rInput);
+
+    const prTag = document.createElement('span');
+    prTag.className = 'pr-tag'; prTag.textContent = 'PR'; prTag.style.visibility='hidden';
+    row.appendChild(prTag);
+
+    wInput.addEventListener('input', ()=>{
+      const w = parseFloat(wInput.value);
+      if(best && !isNaN(w) && w > best.weight){ prTag.style.visibility='visible'; }
+      else { prTag.style.visibility='hidden'; }
+    });
+    if(fillDirect) wInput.dispatchEvent(new Event('input'));
+
+    container.appendChild(row);
+  }
+
+  document.getElementById('logDate').value = todayStr();
+  document.getElementById('logDate').addEventListener('change', renderExerciseList);
+
+  document.getElementById('saveSessionBtn').addEventListener('click', async ()=>{
+    const date = document.getElementById('logDate').value || todayStr();
+    const day = state.days[selectedDay];
+    const exercises = [];
+    document.querySelectorAll('#exerciseList .exercise-block').forEach(block=>{
+      const name = block.dataset.ex;
+      const sets = [];
+      block.querySelectorAll('.set-row').forEach(row=>{
+        const w = row.querySelector('.weightInput').value;
+        const r = row.querySelector('.repsInput').value;
+        if(w!=='' || r!==''){
+          sets.push({ weight: w!=='' ? parseFloat(w) : null, reps: r!=='' ? parseInt(r) : null });
+        }
+      });
+      if(sets.length) exercises.push({name, sets});
+    });
+
+    // remove existing entry for same date+day, then push new
+    state.entries = state.entries.filter(e=> !(e.date===date && e.dayIndex===selectedDay));
+    state.entries.push({ date, dayIndex:selectedDay, dayName:day.name, exercises });
+    await saveEntries();
+
+    setStatus('SESSION SAVED');
+    document.getElementById('saveHint').textContent = 'Saved ' + fmtDate(date) + ' — ' + day.name;
+    renderExerciseList();
+  });
+
+  document.getElementById('exportSessionBtn').addEventListener('click', ()=>{
+    const date = document.getElementById('logDate').value || todayStr();
+    const day = state.days[selectedDay];
+    let lines = ['YEAH BUDDY LOG — SESSION EXPORT', 'Date: '+fmtDate(date), 'Day: '+day.name, ''];
+    document.querySelectorAll('#exerciseList .exercise-block').forEach(block=>{
+      lines.push(block.dataset.ex + ':');
+      block.querySelectorAll('.set-row').forEach((row,i)=>{
+        const w = row.querySelector('.weightInput').value || '-';
+        const r = row.querySelector('.repsInput').value || '-';
+        lines.push('  Set '+(i+1)+': '+w+' x '+r);
+      });
+      lines.push('');
+    });
+    downloadFile('session_'+date+'.txt', lines.join('\n'), 'text/plain');
+    setStatus('EXPORTED');
+  });
+
+  // ---------- STATS VIEW ----------
+  function daysAgo(n){ const d = new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+
+  function sessionVolume(e){
+    let v = 0;
+    e.exercises.forEach(ex=> ex.sets.forEach(s=>{ if(s.weight&&s.reps) v += s.weight*s.reps; }));
+    return v;
+  }
+
+  function renderStats(){
+    const weekAgo = daysAgo(7);
+    const weekEntries = state.entries.filter(e=> e.date >= weekAgo);
+    const totalVolume = weekEntries.reduce((sum,e)=> sum+sessionVolume(e), 0);
+    const weekFoodDates = {};
+    state.foodLog.filter(f=> f.date >= weekAgo).forEach(f=>{
+      weekFoodDates[f.date] = (weekFoodDates[f.date]||0) + (f.calories||0);
+    });
+    const dailyTotals = Object.values(weekFoodDates);
+    const avgCal = dailyTotals.length ? Math.round(dailyTotals.reduce((s,v)=>s+v,0)/dailyTotals.length) : null;
+    const planned = state.days.length; // per week target = number of distinct days x roughly 1 each, use 3 as weekly target
+    const completed = weekEntries.length;
+
+    const grid = document.getElementById('weeklySummary');
+    grid.innerHTML = `
+      <div class="stat-card"><div class="stat-value">${totalVolume.toLocaleString()}</div><div class="stat-label">Total Volume (lb·reps)</div></div>
+      <div class="stat-card"><div class="stat-value">${avgCal!=null?avgCal:'—'}</div><div class="stat-label">Avg Daily Calories</div></div>
+      <div class="stat-card"><div class="stat-value ${completed>=planned?'good':'warn'}">${completed} / ${planned}</div><div class="stat-label">Workouts Completed</div></div>
+    `;
+
+    // rest status
+    const sorted = [...state.entries].sort((a,b)=> a.date<b.date?1:-1);
+    const restEl = document.getElementById('restStatus');
+    if(!sorted.length){
+      restEl.innerHTML = '<div class="empty-note">No sessions logged yet.</div>';
+    } else {
+      const last = sorted[0].date;
+      const gapDays = Math.floor((new Date(todayStr()) - new Date(last)) / 86400000);
+      let msg, cls;
+      if(gapDays <= 1){ msg = 'On track — last session ' + fmtDate(last) + '.'; cls='good'; }
+      else if(gapDays <= 3){ msg = gapDays + ' days since last session (' + fmtDate(last) + '). Normal rest gap.'; cls='good'; }
+      else { msg = gapDays + ' days since last session (' + fmtDate(last) + '). Longer than usual — consider getting back in.'; cls='warn'; }
+      restEl.innerHTML = `<div class="stat-value ${cls}" style="font-size:16px;">${msg}</div>`;
+    }
+
+    // volume bars, last 6 sessions
+    const last6 = sorted.slice(0,6).reverse();
+    const barsEl = document.getElementById('volumeBars');
+    barsEl.innerHTML = '';
+    if(!last6.length){ barsEl.innerHTML = '<div class="empty-note">No sessions yet.</div>'; }
+    else{
+      const maxV = Math.max(...last6.map(sessionVolume), 1);
+      last6.forEach(e=>{
+        const v = sessionVolume(e);
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `<div class="bar-label">${fmtDate(e.date)}</div><div class="bar-track"><div class="bar-fill" style="width:${(v/maxV*100).toFixed(0)}%"></div></div><div class="bar-val">${v.toLocaleString()}</div>`;
+        barsEl.appendChild(row);
+      });
+    }
+
+    // PR table
+    const allExNames = new Set();
+    state.days.forEach(d=> d.exercises.forEach(x=>allExNames.add(x.name)));
+    const tbody = document.querySelector('#prTable tbody');
+    tbody.innerHTML = '';
+    [...allExNames].forEach(name=>{
+      const best = bestWeightFor(name);
+      if(!best) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${name}</td><td>${best.weight}</td><td>${best.reps??'—'}</td><td>${fmtDate(best.date)}</td>`;
+      tbody.appendChild(tr);
+    });
+    if(!tbody.children.length){ tbody.innerHTML = '<tr><td colspan="4" class="empty-note">No lifts logged yet.</td></tr>'; }
+  }
+
+  // ---------- HISTORY VIEW ----------
+  let selectedHistoryDate = null;
+
+  function renderHistory(){
+    const now = new Date();
+    now.setMonth(now.getMonth()+calMonthOffset);
+    const year = now.getFullYear(), month = now.getMonth();
+    document.getElementById('calMonthLabel').textContent = now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+    ['S','M','T','W','T','F','S'].forEach(d=>{
+      const el = document.createElement('div'); el.className='cal-dow'; el.textContent=d; grid.appendChild(el);
+    });
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const trainedDates = new Set(state.entries.map(e=>e.date));
+    const foodDates = new Set(state.foodLog.map(f=>f.date));
+
+    for(let i=0;i<firstDay;i++){ const el=document.createElement('div'); el.className='cal-cell empty'; grid.appendChild(el); }
+    for(let d=1; d<=daysInMonth; d++){
+      const dateStr = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const el = document.createElement('div');
+      el.className = 'cal-cell'
+        + (trainedDates.has(dateStr) ? ' trained':'')
+        + (dateStr===todayStr()?' today':'')
+        + (dateStr===selectedHistoryDate?' selected':'');
+      el.textContent = d;
+      if(foodDates.has(dateStr)){
+        const dot = document.createElement('span'); dot.className='cal-dot'; el.appendChild(dot);
+      }
+      el.addEventListener('click', ()=>{ selectedHistoryDate = dateStr; renderHistory(); });
+      grid.appendChild(el);
+    }
+
+    renderDayDetail();
+
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML = '';
+    const sorted = [...state.entries].sort((a,b)=> a.date<b.date?1:-1);
+    sorted.forEach(e=>{
+      const dayCals = state.foodLog.filter(f=>f.date===e.date).reduce((s,f)=>s+(f.calories||0),0);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${fmtDate(e.date)}</td><td>${e.dayName}</td><td>${e.exercises.length}</td><td>${dayCals||'—'}</td>`;
+      tbody.appendChild(tr);
+    });
+    if(!sorted.length){ tbody.innerHTML = '<tr><td colspan="4" class="empty-note">No sessions yet.</td></tr>'; }
+  }
+  document.getElementById('calPrev').addEventListener('click', ()=>{ calMonthOffset--; renderHistory(); });
+  document.getElementById('calNext').addEventListener('click', ()=>{ calMonthOffset++; renderHistory(); });
+
+  function switchTab(view){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.view===view));
+    document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active', x.id==='view-'+view));
+  }
+
+  function renderDayDetail(){
+    const panel = document.getElementById('dayDetailPanel');
+    if(!selectedHistoryDate){ panel.style.display='none'; return; }
+    panel.style.display='block';
+    document.getElementById('dayDetailHeading').textContent = fmtDate(selectedHistoryDate);
+
+    const entry = state.entries.find(e=>e.date===selectedHistoryDate);
+    const foods = state.foodLog.filter(f=>f.date===selectedHistoryDate);
+    const body = document.getElementById('dayDetailBody');
+    body.innerHTML = '';
+
+    const workoutBox = document.createElement('div');
+    workoutBox.style.marginBottom = '14px';
+    if(entry){
+      const vol = sessionVolume(entry);
+      workoutBox.innerHTML = `<div class="field-label" style="margin-bottom:6px;">WORKOUT — ${entry.dayName} · ${vol.toLocaleString()} vol</div>`;
+      entry.exercises.forEach(ex=>{
+        const line = document.createElement('div');
+        line.className = 'ghost-hint';
+        line.style.marginBottom = '3px';
+        line.textContent = ex.name + ': ' + ex.sets.map(s=>(s.weight??'-')+'x'+(s.reps??'-')).join(', ');
+        workoutBox.appendChild(line);
+      });
+    } else {
+      workoutBox.innerHTML = '<div class="field-label" style="margin-bottom:6px;">WORKOUT</div><div class="ghost-hint">No session logged this day.</div>';
+    }
+    body.appendChild(workoutBox);
+
+    const foodBox = document.createElement('div');
+    if(foods.length){
+      const totalCal = foods.reduce((s,f)=>s+(f.calories||0),0);
+      foodBox.innerHTML = `<div class="field-label" style="margin-bottom:6px;">MEALS — ${totalCal} cal</div>`;
+      foods.forEach(f=>{
+        const line = document.createElement('div');
+        line.className = 'ghost-hint';
+        line.style.marginBottom = '3px';
+        line.textContent = f.name + ': ' + (f.calories??'-') + ' cal, ' + (f.protein??'-') + 'p / ' + (f.fat??'-') + 'f / ' + (f.carbs??'-') + 'c';
+        foodBox.appendChild(line);
+      });
+    } else {
+      foodBox.innerHTML = '<div class="field-label" style="margin-bottom:6px;">MEALS</div><div class="ghost-hint">No food logged this day.</div>';
+    }
+    body.appendChild(foodBox);
+
+    const actions = document.createElement('div');
+    actions.className = 'export-row';
+    const editWorkoutBtn = document.createElement('button');
+    editWorkoutBtn.className = 'btn small';
+    editWorkoutBtn.textContent = 'Edit Workout';
+    editWorkoutBtn.addEventListener('click', ()=>{
+      document.getElementById('logDate').value = selectedHistoryDate;
+      if(entry) selectedDay = entry.dayIndex;
+      switchTab('log');
+      renderDaySeg();
+      renderExerciseList();
+    });
+    const editFoodBtn = document.createElement('button');
+    editFoodBtn.className = 'btn small';
+    editFoodBtn.textContent = 'Edit Nutrition';
+    editFoodBtn.addEventListener('click', ()=>{
+      document.getElementById('nutDate').value = selectedHistoryDate;
+      switchTab('nutrition');
+      renderNutrition();
+    });
+    actions.appendChild(editWorkoutBtn);
+    actions.appendChild(editFoodBtn);
+    body.appendChild(actions);
+  }
+
+  document.getElementById('exportHistoryBtn').addEventListener('click', ()=>{
+    downloadFile('workout_history.csv', buildWorkoutHistoryCSV(), 'text/csv');
+    setStatus('EXPORTED');
+  });
+
+  // ---------- SYNC ACROSS DEVICES (JSON) ----------
+  function renderSync(){
+    if(!document.getElementById('syncFromDate').value){
+      document.getElementById('syncFromDate').value = daysAgo(7);
+    }
+    if(!document.getElementById('syncToDate').value){
+      document.getElementById('syncToDate').value = todayStr();
+    }
+  }
+
+  function doSyncExport(fromDate, toDate){
+    const entries = state.entries.filter(e=> e.date>=fromDate && e.date<=toDate);
+    const foodLog = state.foodLog.filter(f=> f.date>=fromDate && f.date<=toDate);
+    const payload = {
+      type:'yeah-buddy-log-sync', version:1,
+      exportedAt: new Date().toISOString(),
+      range:{ from:fromDate, to:toDate },
+      entries, foodLog
+    };
+    downloadFile(`sync_${fromDate}_to_${toDate}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    setStatus('EXPORTED');
+  }
+  document.getElementById('exportSyncBtn').addEventListener('click', ()=>{
+    const from = document.getElementById('syncFromDate').value;
+    const to = document.getElementById('syncToDate').value;
+    if(!from || !to){
+      document.getElementById('syncSummary').innerHTML = '<div class="hint">Pick a From and To date.</div>';
+      return;
+    }
+    doSyncExport(from, to);
+  });
+  document.getElementById('exportTodaySyncBtn').addEventListener('click', ()=>{
+    const today = todayStr();
+    doSyncExport(today, today);
+  });
+
+  async function processSyncFile(file){
+    const summaryEl = document.getElementById('syncSummary');
+    summaryEl.innerHTML = '<div class="hint">Reading file...</div>';
+    try{
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if(!data || (!Array.isArray(data.entries) && !Array.isArray(data.foodLog))){
+        summaryEl.innerHTML = '<div class="hint">That file doesn\'t look like a Yeah Buddy Log export.</div>';
+        return;
+      }
+      let addedEntries = 0, updatedEntries = 0, addedFood = 0, skippedFood = 0;
+      const touchedDates = new Set();
+      (data.entries||[]).forEach(imp=>{
+        touchedDates.add(imp.date);
+        const idx = state.entries.findIndex(e=> e.date===imp.date && e.dayIndex===imp.dayIndex);
+        if(idx>=0){ state.entries[idx] = imp; updatedEntries++; }
+        else { state.entries.push(imp); addedEntries++; }
+      });
+      const existingIds = new Set(state.foodLog.map(f=>f.id));
+      (data.foodLog||[]).forEach(imp=>{
+        touchedDates.add(imp.date);
+        if(existingIds.has(imp.id)){ skippedFood++; return; }
+        state.foodLog.push(imp);
+        existingIds.add(imp.id);
+        addedFood++;
+      });
+      await saveEntries();
+      await saveFoodLog();
+
+      const sortedDates = [...touchedDates].sort();
+      const dateListHtml = sortedDates.length
+        ? '<div class="ghost-hint" style="margin-top:6px;">Dates: ' + sortedDates.map(fmtDate).join(', ') + '</div>'
+        : '';
+      summaryEl.innerHTML = `
+        <div class="hint" style="margin-top:8px;">
+          Imported ${addedEntries} new session${addedEntries===1?'':'s'}, ${updatedEntries} updated,
+          ${addedFood} food entr${addedFood===1?'y':'ies'} added${skippedFood?`, ${skippedFood} already present`:''}.
+        </div>
+        ${dateListHtml}
+      `;
+      renderHistory();
+      setStatus('IMPORTED');
+    }catch(err){
+      summaryEl.innerHTML = '<div class="hint">Import failed — file may be corrupted or not valid JSON.</div>';
+    }
+  }
+
+  document.getElementById('importSyncFile').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    await processSyncFile(file);
+    e.target.value = '';
+  });
+
+  const syncDropZone = document.getElementById('syncDropZone');
+  syncDropZone.addEventListener('dragover', e=>{ e.preventDefault(); syncDropZone.classList.add('drag-over'); });
+  syncDropZone.addEventListener('dragleave', ()=> syncDropZone.classList.remove('drag-over'));
+  syncDropZone.addEventListener('drop', async e=>{
+    e.preventDefault();
+    syncDropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(!file){ return; }
+    if(!/\.json$/i.test(file.name) && file.type!=='application/json'){
+      document.getElementById('syncSummary').innerHTML = '<div class="hint">That doesn\'t look like a .json file.</div>';
+      return;
+    }
+    await processSyncFile(file);
+  });
+
+  // ---------- LIBRARY VIEW ----------
+  function renderTrainingStyleSeg(){
+    const seg = document.getElementById('trainingStyleSeg');
+    seg.innerHTML = '';
+    Object.keys(REP_PRESETS).forEach(name=>{
+      const b = document.createElement('button');
+      b.textContent = name.toUpperCase();
+      if(name===state.trainingStyle) b.classList.add('active');
+      b.addEventListener('click', async ()=>{
+        state.trainingStyle = name;
+        await saveTrainingStyle();
+        renderTrainingStyleSeg();
+      });
+      seg.appendChild(b);
+    });
+  }
+
+  // ---------- SAVED WORKOUTS ----------
+  let pendingWorkoutLoadId = null;
+
+  function renderSavedWorkoutGrid(){
+    const grid = document.getElementById('savedWorkoutGrid');
+    grid.innerHTML = '';
+
+    const addCard = document.createElement('div');
+    addCard.className = 'saved-workout-card add-new';
+    addCard.textContent = '+';
+    addCard.title = 'Save current workout days as a new program';
+    addCard.addEventListener('click', ()=>{
+      document.getElementById('workoutSaveNameInput').value = '';
+      document.getElementById('workoutSaveModalOverlay').style.display = 'flex';
+      document.getElementById('workoutSaveNameInput').focus();
+    });
+    grid.appendChild(addCard);
+
+    state.savedWorkouts.forEach(sw=>{
+      const card = document.createElement('div');
+      card.className = 'saved-workout-card';
+      card.innerHTML = `<span>${sw.name}</span><span class="swc-days">${sw.days.length} day${sw.days.length===1?'':'s'}</span>`;
+      card.addEventListener('click', ()=>{
+        pendingWorkoutLoadId = sw.id;
+        document.getElementById('workoutLoadModalText').textContent = `Load "${sw.name}" (${sw.days.length} day${sw.days.length===1?'':'s'})?`;
+        document.getElementById('workoutLoadModalOverlay').style.display = 'flex';
+      });
+      const rmBtn = document.createElement('span');
+      rmBtn.className = 'swc-remove'; rmBtn.textContent = 'X';
+      rmBtn.title = 'Delete this saved workout';
+      rmBtn.addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        state.savedWorkouts = state.savedWorkouts.filter(x=>x.id!==sw.id);
+        await saveSavedWorkouts();
+        renderSavedWorkoutGrid();
+      });
+      card.appendChild(rmBtn);
+      grid.appendChild(card);
+    });
+  }
+
+  function closeWorkoutLoadModal(){
+    document.getElementById('workoutLoadModalOverlay').style.display = 'none';
+    pendingWorkoutLoadId = null;
+  }
+  document.getElementById('workoutLoadCancelBtn').addEventListener('click', closeWorkoutLoadModal);
+  document.getElementById('workoutLoadModalOverlay').addEventListener('click', e=>{
+    if(e.target.id==='workoutLoadModalOverlay') closeWorkoutLoadModal();
+  });
+  document.getElementById('workoutLoadConfirmBtn').addEventListener('click', async ()=>{
+    const sw = state.savedWorkouts.find(x=>x.id===pendingWorkoutLoadId);
+    if(sw){
+      state.days = normDays(JSON.parse(JSON.stringify(sw.days)));
+      selectedDay = 0;
+      await saveConfig();
+      renderLibrary();
+      renderDaySeg();
+      renderExerciseList();
+      setStatus('WORKOUT LOADED');
+    }
+    closeWorkoutLoadModal();
+  });
+
+  function closeWorkoutSaveModal(){
+    document.getElementById('workoutSaveModalOverlay').style.display = 'none';
+  }
+  document.getElementById('workoutSaveCancelBtn').addEventListener('click', closeWorkoutSaveModal);
+  document.getElementById('workoutSaveModalOverlay').addEventListener('click', e=>{
+    if(e.target.id==='workoutSaveModalOverlay') closeWorkoutSaveModal();
+  });
+  document.getElementById('workoutSaveConfirmBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('workoutSaveNameInput').value.trim();
+    if(!name) return;
+    state.savedWorkouts.push({
+      id: Date.now()+Math.random().toString(36).slice(2),
+      name, builtIn:false,
+      days: JSON.parse(JSON.stringify(state.days))
+    });
+    await saveSavedWorkouts();
+    closeWorkoutSaveModal();
+    renderSavedWorkoutGrid();
+    setStatus('WORKOUT SAVED');
+  });
+
+  function renderLibrary(){
+    renderTrainingStyleSeg();
+    renderSavedWorkoutGrid();
+    const dayWrap = document.getElementById('dayEditors');
+    dayWrap.innerHTML = '';
+    state.days.forEach((day, dIdx)=>{
+      const box = document.createElement('div');
+      box.className = 'day-editor';
+      const titleRow = document.createElement('div');
+      titleRow.style.display = 'flex';
+      titleRow.style.alignItems = 'center';
+      titleRow.style.gap = '6px';
+      titleRow.style.marginBottom = '8px';
+      const titleInput = document.createElement('input');
+      titleInput.type = 'text';
+      titleInput.className = 'dayNameInput';
+      titleInput.value = day.name;
+      titleInput.addEventListener('change', async ()=>{
+        day.name = titleInput.value.trim() || day.name;
+        await saveConfig();
+        renderDaySeg();
+        renderExerciseList();
+      });
+      titleRow.appendChild(titleInput);
+      if(state.days.length > 1){
+        const rmDayBtn = document.createElement('button');
+        rmDayBtn.className = 'exercise-remove';
+        rmDayBtn.textContent = 'REMOVE DAY';
+        rmDayBtn.addEventListener('click', async ()=>{
+          state.days.splice(dIdx,1);
+          if(selectedDay >= state.days.length) selectedDay = state.days.length - 1;
+          await saveConfig();
+          renderLibrary();
+          renderDaySeg();
+          renderExerciseList();
+        });
+        titleRow.appendChild(rmDayBtn);
+      }
+      box.appendChild(titleRow);
+
+      day.exercises.forEach((ex, exIdx)=>{
+        const item = document.createElement('div');
+        item.className = 'day-ex-item';
+        item.draggable = true;
+        item.dataset.exIdx = exIdx;
+
+        const handle = document.createElement('span');
+        handle.className = 'day-ex-handle';
+        handle.textContent = '⠿';
+        handle.title = 'Drag to reorder';
+        item.appendChild(handle);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'day-ex-name';
+        nameSpan.innerHTML = `${ex.name} <span class="exercise-cat">(${catOf(ex.name)})</span>`;
+        item.appendChild(nameSpan);
+
+        const setsInput = document.createElement('input');
+        setsInput.type = 'number'; setsInput.className = 'day-ex-sets'; setsInput.value = ex.sets;
+        setsInput.title = 'Sets';
+        setsInput.addEventListener('change', async ()=>{
+          ex.sets = parseInt(setsInput.value)||1;
+          await saveConfig();
+        });
+        item.appendChild(setsInput);
+
+        const xSpan = document.createElement('span');
+        xSpan.className = 'ghost-hint'; xSpan.textContent = 'x';
+        item.appendChild(xSpan);
+
+        const repsInput = document.createElement('input');
+        repsInput.type = 'text'; repsInput.className = 'day-ex-reps'; repsInput.value = ex.reps;
+        repsInput.title = 'Reps (e.g. 8-12)';
+        repsInput.addEventListener('change', async ()=>{
+          ex.reps = repsInput.value.trim() || ex.reps;
+          await saveConfig();
+        });
+        item.appendChild(repsInput);
+
+        const rmBtn = document.createElement('button');
+        rmBtn.className = 'btn ghost small'; rmBtn.textContent = 'REMOVE';
+        rmBtn.addEventListener('click', async ()=>{
+          day.exercises.splice(exIdx,1);
+          await saveConfig();
+          renderLibrary();
+        });
+        item.appendChild(rmBtn);
+
+        item.addEventListener('dragstart', e=>{
+          item.classList.add('dragging-item');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', 'reorder:'+exIdx);
+        });
+        item.addEventListener('dragend', ()=> item.classList.remove('dragging-item'));
+        item.addEventListener('dragover', e=>{
+          e.preventDefault();
+          item.classList.add('drag-over-item');
+        });
+        item.addEventListener('dragleave', ()=> item.classList.remove('drag-over-item'));
+        item.addEventListener('drop', async e=>{
+          item.classList.remove('drag-over-item');
+          const data = e.dataTransfer.getData('text/plain');
+          if(!data || !data.startsWith('reorder:')) return; // a library/favorite chip — let it bubble to the day box's own drop handler
+          e.preventDefault(); e.stopPropagation();
+          const fromIdx = parseInt(data.split(':')[1]);
+          const toIdx = exIdx;
+          if(isNaN(fromIdx) || fromIdx===toIdx) return;
+          const [moved] = day.exercises.splice(fromIdx,1);
+          day.exercises.splice(toIdx,0,moved);
+          await saveConfig();
+          renderLibrary();
+        });
+
+        box.appendChild(item);
+      });
+
+      const addRow = document.createElement('div');
+      addRow.className = 'row';
+      addRow.style.marginTop = '8px';
+      const sel = document.createElement('select');
+      const allEx = [];
+      CATS.forEach(c=> (state.library[c]||[]).forEach(n=> allEx.push(n)));
+      allEx.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn small'; addBtn.textContent = '+ ADD TO DAY';
+      addBtn.addEventListener('click', async ()=>{
+        if(sel.value && !day.exercises.some(e=>e.name===sel.value)){
+          const preset = REP_PRESETS[state.trainingStyle] || REP_PRESETS.Hypertrophy;
+          day.exercises.push({ name: sel.value, sets: preset.sets, reps: preset.reps });
+          await saveConfig();
+          renderLibrary();
+        }
+      });
+      addRow.appendChild(sel); addRow.appendChild(addBtn);
+      box.appendChild(addRow);
+
+      box.addEventListener('dragover', e=>{ e.preventDefault(); box.classList.add('drag-over'); });
+      box.addEventListener('dragleave', ()=> box.classList.remove('drag-over'));
+      box.addEventListener('drop', async e=>{
+        e.preventDefault(); box.classList.remove('drag-over');
+        const name = e.dataTransfer.getData('text/plain');
+        if(name && !name.startsWith('reorder:') && !day.exercises.some(ex=>ex.name===name)){
+          const preset = REP_PRESETS[state.trainingStyle] || REP_PRESETS.Hypertrophy;
+          day.exercises.push({ name, sets: preset.sets, reps: preset.reps });
+          await saveConfig();
+          renderLibrary();
+        }
+      });
+
+      dayWrap.appendChild(box);
+    });
+
+    const catsWrap = document.getElementById('libraryCats');
+    catsWrap.innerHTML = '';
+    CATS.forEach(c=>{
+      const catBox = document.createElement('div');
+      catBox.className = 'lib-cat';
+      const t = document.createElement('div'); t.className='lib-cat-title'; t.textContent = c;
+      catBox.appendChild(t);
+      const chipRow = document.createElement('div'); chipRow.className='lib-chip-row';
+      (state.library[c]||[]).forEach(n=>{
+        const chip = document.createElement('span');
+        chip.className = 'lib-chip';
+        chip.textContent = n;
+        chip.draggable = true;
+        chip.title = 'Drag onto a day above to add it';
+        chip.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', n); chip.classList.add('dragging'); });
+        chip.addEventListener('dragend', ()=> chip.classList.remove('dragging'));
+        chipRow.appendChild(chip);
+      });
+      catBox.appendChild(chipRow);
+      catsWrap.appendChild(catBox);
+    });
+
+    const newCatSel = document.getElementById('newExCat');
+    newCatSel.innerHTML = '';
+    CATS.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; newCatSel.appendChild(o); });
+  }
+
+  document.getElementById('addDayBtn').addEventListener('click', async ()=>{
+    const n = state.days.length + 1;
+    state.days.push({ name: 'Day ' + n, exercises: [] });
+    await saveConfig();
+    renderLibrary();
+    renderDaySeg();
+  });
+
+  document.getElementById('exportPlanBtn').addEventListener('click', ()=>{
+    downloadFile('workout_plan.txt', buildWorkoutPlanTXT(), 'text/plain');
+    setStatus('EXPORTED');
+  });
+
+  document.getElementById('addExBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('newExName').value.trim();
+    const cat = document.getElementById('newExCat').value;
+    if(!name) return;
+    if(!state.library[cat]) state.library[cat] = [];
+    if(!state.library[cat].includes(name)) state.library[cat].push(name);
+    document.getElementById('newExName').value = '';
+    await saveConfig();
+    renderLibrary();
+    setStatus('EXERCISE ADDED');
+  });
+
+  // ---------- NUTRITION VIEW ----------
+  function renderPresetSeg(){
+    const seg = document.getElementById('presetSeg');
+    seg.innerHTML = '';
+    ['Balanced','Keto','High Protein','Fat Heavy','Custom'].forEach(name=>{
+      const b = document.createElement('button');
+      b.textContent = name.toUpperCase();
+      if(state.targets.preset===name) b.classList.add('active');
+      b.addEventListener('click', async ()=>{
+        state.targets.preset = name;
+        if(name!=='Custom') applyPreset(name);
+        await saveTargets();
+        renderNutrition();
+      });
+      seg.appendChild(b);
+    });
+  }
+
+  function applyPreset(name){
+    const p = PRESETS[name];
+    if(!p) return;
+    const goal = state.targets.calorieGoal || 2400;
+    state.targets.proteinG = Math.round(goal*p.p/4);
+    state.targets.fatG = Math.round(goal*p.f/9);
+    state.targets.carbG = Math.round(goal*p.c/4);
+  }
+
+  function renderMacroBars(){
+    const date = document.getElementById('nutDate').value || todayStr();
+    const dayFoods = state.foodLog.filter(f=>f.date===date);
+    const totals = dayFoods.reduce((t,f)=>({
+      calories: t.calories+(f.calories||0), protein: t.protein+(f.protein||0),
+      fat: t.fat+(f.fat||0), carbs: t.carbs+(f.carbs||0)
+    }), {calories:0,protein:0,fat:0,carbs:0});
+    const tg = state.targets;
+    const rows = [
+      {label:'Calories', val:totals.calories, goal:tg.calorieGoal, cls:'cal', unit:''},
+      {label:'Protein', val:totals.protein, goal:tg.proteinG, cls:'protein', unit:'g'},
+      {label:'Fat', val:totals.fat, goal:tg.fatG, cls:'fat', unit:'g'},
+      {label:'Carbs', val:totals.carbs, goal:tg.carbG, cls:'carb', unit:'g'}
+    ];
+    const wrap = document.getElementById('macroBars');
+    wrap.innerHTML = '';
+    rows.forEach(r=>{
+      const pct = r.goal ? Math.min(100, (r.val/r.goal)*100) : 0;
+      const over = r.goal && r.val > r.goal;
+      const div = document.createElement('div');
+      div.className = 'macro-bar-row';
+      div.innerHTML = `
+        <div class="macro-bar-head"><span>${r.label}</span><b>${Math.round(r.val)}${r.unit} / ${r.goal||0}${r.unit}</b></div>
+        <div class="macro-track"><div class="macro-fill ${over?'over':r.cls}" style="width:${pct.toFixed(0)}%"></div></div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderFoodTable(){
+    const date = document.getElementById('nutDate').value || todayStr();
+    const tbody = document.querySelector('#foodTable tbody');
+    tbody.innerHTML = '';
+    const dayFoods = state.foodLog.filter(f=>f.date===date);
+    dayFoods.forEach(f=>{
+      let servingLabel = '—';
+      if(f.qty!=null){
+        const hadLabel = f.qty + ' ' + (UNIT_ABBR[f.qtyUnit || f.unit]||'');
+        servingLabel = (f.qtyUnit && f.qtyUnit!==f.unit)
+          ? hadLabel + ' <span class="ghost-hint">(serving: ' + formatServing(f.servingSize, f.unit) + ')</span>'
+          : formatServing(f.servingSize, f.unit) + ' × ' + f.qty;
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${f.name}</td><td>${servingLabel}</td><td>${f.calories??''}</td><td>${f.protein??''}</td><td>${f.fat??''}</td><td>${f.carbs??''}</td><td></td>`;
+      const delBtn = document.createElement('button');
+      delBtn.className = 'exercise-remove'; delBtn.textContent = 'X';
+      delBtn.addEventListener('click', async ()=>{
+        state.foodLog = state.foodLog.filter(x=>x.id!==f.id);
+        await saveFoodLog();
+        renderNutrition();
+      });
+      tr.lastElementChild.appendChild(delBtn);
+      tbody.appendChild(tr);
+    });
+    if(!dayFoods.length){ tbody.innerHTML = '<tr><td colspan="7" class="empty-note">Nothing logged for this date.</td></tr>'; }
+  }
+
+  let selectedFoodUnit = 'amount';
+  let selectedFoodQtyUnit = 'amount';
+  let foodQtyUnitTouched = false;
+  function renderFoodUnitSeg(){
+    const seg = document.getElementById('foodUnitSeg');
+    seg.innerHTML = '';
+    Object.keys(UNIT_LABELS).forEach(u=>{
+      const b = document.createElement('button');
+      b.textContent = UNIT_LABELS[u].toUpperCase();
+      if(u===selectedFoodUnit) b.classList.add('active');
+      b.addEventListener('click', ()=>{
+        selectedFoodUnit = u;
+        if(!foodQtyUnitTouched){ selectedFoodQtyUnit = u; }
+        renderFoodUnitSeg();
+        renderFoodQtyUnitSeg();
+      });
+      seg.appendChild(b);
+    });
+  }
+  function renderFoodQtyUnitSeg(){
+    const seg = document.getElementById('foodQtyUnitSeg');
+    seg.innerHTML = '';
+    Object.keys(UNIT_LABELS).forEach(u=>{
+      const b = document.createElement('button');
+      b.textContent = UNIT_LABELS[u].toUpperCase();
+      if(u===selectedFoodQtyUnit) b.classList.add('active');
+      b.addEventListener('click', ()=>{
+        selectedFoodQtyUnit = u;
+        foodQtyUnitTouched = true;
+        renderFoodQtyUnitSeg();
+      });
+      seg.appendChild(b);
+    });
+  }
+
+  function renderFavoriteChips(){
+    const wrap = document.getElementById('favoriteChips');
+    wrap.innerHTML = '';
+    if(!state.favorites.length){ wrap.innerHTML = '<div class="empty-note">No favorites yet — star a food after filling out the Log Food form.</div>'; return; }
+    state.favorites.forEach(fav=>{
+      const chip = document.createElement('span');
+      chip.className = 'lib-chip';
+      chip.textContent = '★ ' + fav.name;
+      chip.draggable = true;
+      chip.title = 'Click to fill the form, or drag onto a Meal Plan day';
+      chip.addEventListener('click', ()=>{
+        document.getElementById('foodName').value = fav.name;
+        document.getElementById('foodCal').value = fav.calories;
+        document.getElementById('foodProtein').value = fav.protein;
+        document.getElementById('foodFat').value = fav.fat;
+        document.getElementById('foodCarb').value = fav.carbs;
+        document.getElementById('foodServingSize').value = fav.servingSize ?? 1;
+        selectedFoodUnit = fav.unit;
+        selectedFoodQtyUnit = fav.unit;
+        foodQtyUnitTouched = false;
+        renderFoodUnitSeg();
+        renderFoodQtyUnitSeg();
+        document.getElementById('foodQty').focus();
+      });
+      chip.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('application/json', JSON.stringify(fav));
+        e.dataTransfer.setData('text/plain', fav.name);
+      });
+      const rmBtn = document.createElement('button');
+      rmBtn.className = 'exercise-remove'; rmBtn.textContent = 'X'; rmBtn.style.marginLeft = '6px';
+      rmBtn.addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        state.favorites = state.favorites.filter(x=>x.id!==fav.id);
+        await saveFavorites();
+        renderFavoriteChips();
+      });
+      const holder = document.createElement('span');
+      holder.style.display = 'inline-flex'; holder.style.alignItems = 'center';
+      holder.appendChild(chip); holder.appendChild(rmBtn);
+      wrap.appendChild(holder);
+    });
+  }
+
+  function renderNutrition(){
+    if(!document.getElementById('nutDate').value) document.getElementById('nutDate').value = todayStr();
+    document.getElementById('calorieGoalInput').value = state.targets.calorieGoal;
+    document.getElementById('proteinGoalInput').value = state.targets.proteinG;
+    document.getElementById('fatGoalInput').value = state.targets.fatG;
+    document.getElementById('carbGoalInput').value = state.targets.carbG;
+    renderPresetSeg();
+    renderMacroBars();
+    renderFoodTable();
+    renderFoodUnitSeg();
+    renderFoodQtyUnitSeg();
+    renderFavoriteChips();
+    renderMeals();
+    renderPlan();
+    renderSavedPlans();
+  }
+
+  document.getElementById('nutDate').addEventListener('change', ()=>{ renderMacroBars(); renderFoodTable(); });
+
+  document.getElementById('calorieGoalInput').addEventListener('change', async e=>{
+    state.targets.calorieGoal = parseFloat(e.target.value)||0;
+    if(state.targets.preset!=='Custom') applyPreset(state.targets.preset);
+    await saveTargets();
+    renderNutrition();
+  });
+  [['proteinGoalInput','proteinG'],['fatGoalInput','fatG'],['carbGoalInput','carbG']].forEach(([id,key])=>{
+    document.getElementById(id).addEventListener('change', async e=>{
+      state.targets[key] = parseFloat(e.target.value)||0;
+      state.targets.preset = 'Custom';
+      await saveTargets();
+      renderNutrition();
+    });
+  });
+
+  function readFoodForm(){
+    return {
+      name: document.getElementById('foodName').value.trim(),
+      calories: parseFloat(document.getElementById('foodCal').value)||0,
+      protein: parseFloat(document.getElementById('foodProtein').value)||0,
+      fat: parseFloat(document.getElementById('foodFat').value)||0,
+      carbs: parseFloat(document.getElementById('foodCarb').value)||0,
+      servingSize: parseFloat(document.getElementById('foodServingSize').value)||1,
+      unit: selectedFoodUnit,
+      qty: parseFloat(document.getElementById('foodQty').value)||0,
+      qtyUnit: selectedFoodQtyUnit
+    };
+  }
+
+  document.getElementById('addFoodBtn').addEventListener('click', async ()=>{
+    const f = readFoodForm();
+    if(!f.name){ setStatus('NAME REQUIRED'); return; }
+    const qtyHad = f.qty || 1;
+    const ratio = computeServingRatio(qtyHad, f.qtyUnit, f.servingSize, f.unit);
+    const date = document.getElementById('nutDate').value || todayStr();
+    const entry = {
+      id: Date.now()+Math.random().toString(36).slice(2),
+      date, name: f.name,
+      calories: Math.round(f.calories*ratio), protein: Math.round(f.protein*ratio),
+      fat: Math.round(f.fat*ratio), carbs: Math.round(f.carbs*ratio),
+      servingSize: f.servingSize, unit: f.unit, qty: qtyHad, qtyUnit: f.qtyUnit
+    };
+    state.foodLog.push(entry);
+    await saveFoodLog();
+    ['foodName','foodCal','foodProtein','foodFat','foodCarb','foodServingSize','foodQty'].forEach(id=> document.getElementById(id).value='');
+    renderMacroBars();
+    renderFoodTable();
+    setStatus('FOOD LOGGED');
+  });
+
+  document.getElementById('starFoodBtn').addEventListener('click', async ()=>{
+    const f = readFoodForm();
+    if(!f.name){ setStatus('NAME REQUIRED'); return; }
+    state.favorites = state.favorites.filter(x=>x.name.toLowerCase()!==f.name.toLowerCase());
+    state.favorites.push({
+      id: Date.now()+Math.random().toString(36).slice(2),
+      name: f.name, calories:f.calories, protein:f.protein, fat:f.fat, carbs:f.carbs,
+      servingSize: f.servingSize, unit:f.unit
+    });
+    await saveFavorites();
+    renderFavoriteChips();
+    setStatus('FAVORITE SAVED');
+  });
+
+  document.getElementById('exportNutritionBtn').addEventListener('click', ()=>{
+    downloadFile('nutrition_log.csv', buildNutritionLogCSV(), 'text/csv');
+    setStatus('EXPORTED');
+  });
+
+  // ---------- MEALS (part of Nutrition) ----------
+  function ingredientTotals(){
+    let w=0,c=0,p=0,f=0,cb=0;
+    document.querySelectorAll('#ingredientRows .ingredient-row').forEach(row=>{
+      w += parseFloat(row.querySelector('.ingWeight').value)||0;
+      c += parseFloat(row.querySelector('.ingCal').value)||0;
+      p += parseFloat(row.querySelector('.ingProtein').value)||0;
+      f += parseFloat(row.querySelector('.ingFat').value)||0;
+      cb += parseFloat(row.querySelector('.ingCarb').value)||0;
+    });
+    return {weight:w, calories:c, protein:p, fat:f, carbs:cb};
+  }
+
+  function updateMealTotalsPreview(){
+    const t = ingredientTotals();
+    document.getElementById('mealTotalsPreview').textContent =
+      `Total: ${t.weight}g · ${Math.round(t.calories)} cal · ${Math.round(t.protein)}p / ${Math.round(t.fat)}f / ${Math.round(t.carbs)}c`;
+  }
+
+  function addIngredientRow(data){
+    const wrap = document.getElementById('ingredientRows');
+    const row = document.createElement('div');
+    row.className = 'ingredient-row';
+    row.innerHTML = `
+      <input type="text" class="ingName" placeholder="Ingredient">
+      <input type="number" class="ingWeight" placeholder="Weight g">
+      <input type="number" class="ingCal" placeholder="Cal">
+      <input type="number" class="ingProtein" placeholder="Protein g">
+      <input type="number" class="ingFat" placeholder="Fat g">
+    `;
+    // carbs field + remove button appended separately to keep template readable
+    const carbInput = document.createElement('input');
+    carbInput.type='number'; carbInput.className='ingCarb'; carbInput.placeholder='Carbs g';
+    const rmBtn = document.createElement('button');
+    rmBtn.className = 'exercise-remove'; rmBtn.textContent = 'X';
+    rmBtn.addEventListener('click', ()=>{ row.remove(); updateMealTotalsPreview(); });
+    row.appendChild(carbInput);
+    row.appendChild(rmBtn);
+    row.querySelectorAll('input').forEach(inp=> inp.addEventListener('input', updateMealTotalsPreview));
+    if(data){
+      row.querySelector('.ingName').value = data.name||'';
+      row.querySelector('.ingWeight').value = data.weight??'';
+      row.querySelector('.ingCal').value = data.calories??'';
+      row.querySelector('.ingProtein').value = data.protein??'';
+      row.querySelector('.ingFat').value = data.fat??'';
+      carbInput.value = data.carbs??'';
+    }
+    wrap.appendChild(row);
+    updateMealTotalsPreview();
+  }
+
+  document.getElementById('addIngredientBtn').addEventListener('click', ()=> addIngredientRow());
+
+  document.getElementById('saveMealBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('mealName').value.trim();
+    if(!name){ setStatus('NAME REQUIRED'); return; }
+    const ingredients = [];
+    document.querySelectorAll('#ingredientRows .ingredient-row').forEach(row=>{
+      const iName = row.querySelector('.ingName').value.trim();
+      const weight = parseFloat(row.querySelector('.ingWeight').value)||0;
+      if(!iName || !weight) return;
+      ingredients.push({
+        name: iName, weight,
+        calories: parseFloat(row.querySelector('.ingCal').value)||0,
+        protein: parseFloat(row.querySelector('.ingProtein').value)||0,
+        fat: parseFloat(row.querySelector('.ingFat').value)||0,
+        carbs: parseFloat(row.querySelector('.ingCarb').value)||0
+      });
+    });
+    if(!ingredients.length){ setStatus('ADD INGREDIENTS'); return; }
+    state.meals.push({ id: Date.now()+Math.random().toString(36).slice(2), name, ingredients });
+    await saveMeals();
+    document.getElementById('mealName').value = '';
+    document.getElementById('ingredientRows').innerHTML = '';
+    updateMealTotalsPreview();
+    renderMeals();
+    setStatus('MEAL SAVED');
+  });
+
+  function mealTotals(meal){
+    return meal.ingredients.reduce((t,i)=>({
+      weight: t.weight+i.weight, calories: t.calories+i.calories,
+      protein: t.protein+i.protein, fat: t.fat+i.fat, carbs: t.carbs+i.carbs
+    }), {weight:0,calories:0,protein:0,fat:0,carbs:0});
+  }
+
+  function renderMeals(){
+    if(!document.getElementById('mealLogDate').value) document.getElementById('mealLogDate').value = todayStr();
+    if(!document.querySelector('#ingredientRows .ingredient-row')) addIngredientRow();
+    const wrap = document.getElementById('savedMeals');
+    wrap.innerHTML = '';
+    if(!state.meals.length){ wrap.innerHTML = '<div class="empty-note">No meals saved yet — build one above.</div>'; return; }
+
+    state.meals.forEach(meal=>{
+      const t = mealTotals(meal);
+      const per100 = t.weight ? {
+        calories: t.calories/t.weight*100, protein: t.protein/t.weight*100,
+        fat: t.fat/t.weight*100, carbs: t.carbs/t.weight*100
+      } : {calories:0,protein:0,fat:0,carbs:0};
+
+      const card = document.createElement('div');
+      card.className = 'meal-card';
+      card.innerHTML = `
+        <div class="meal-card-head">
+          <span class="meal-card-name">${meal.name}</span>
+        </div>
+        <div class="meal-card-sub">Total: ${t.weight}g · ${Math.round(t.calories)} cal &nbsp;|&nbsp; Per 100g: ${Math.round(per100.calories)} cal, ${Math.round(per100.protein)}p / ${Math.round(per100.fat)}f / ${Math.round(per100.carbs)}c</div>
+      `;
+      const ingList = document.createElement('div');
+      meal.ingredients.forEach(i=>{
+        const line = document.createElement('div');
+        line.className = 'ghost-hint';
+        line.textContent = i.name + ' — ' + i.weight + 'g';
+        ingList.appendChild(line);
+      });
+      card.appendChild(ingList);
+
+      const logRow = document.createElement('div');
+      logRow.className = 'meal-log-row';
+      const wInput = document.createElement('input');
+      wInput.type = 'number'; wInput.placeholder = 'Weight g eaten';
+      const logBtn = document.createElement('button');
+      logBtn.className = 'btn small'; logBtn.textContent = 'Log This Meal';
+      logBtn.addEventListener('click', async ()=>{
+        const servedWeight = parseFloat(wInput.value);
+        if(!servedWeight){ setStatus('ENTER WEIGHT'); return; }
+        const ratio = t.weight ? servedWeight / t.weight : 0;
+        const date = document.getElementById('mealLogDate').value || todayStr();
+        state.foodLog.push({
+          id: Date.now()+Math.random().toString(36).slice(2),
+          date, name: meal.name + ' (' + servedWeight + 'g)',
+          calories: Math.round(t.calories*ratio), protein: Math.round(t.protein*ratio),
+          fat: Math.round(t.fat*ratio), carbs: Math.round(t.carbs*ratio)
+        });
+        await saveFoodLog();
+        wInput.value = '';
+        setStatus('MEAL LOGGED');
+      });
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn ghost small'; delBtn.textContent = 'DELETE MEAL';
+      delBtn.addEventListener('click', async ()=>{
+        state.meals = state.meals.filter(m=>m.id!==meal.id);
+        await saveMeals();
+        renderMeals();
+      });
+      logRow.appendChild(wInput); logRow.appendChild(logBtn); logRow.appendChild(delBtn);
+      card.appendChild(logRow);
+
+      wrap.appendChild(card);
+    });
+  }
+
+  // ---------- MEAL PLAN (drag & drop) ----------
+  function planItemTotals(item){
+    const m = computeServingRatio(item.qty, item.qtyUnit || item.unit, item.servingSize, item.unit);
+    return { calories: item.calories*m, protein: item.protein*m, fat: item.fat*m, carbs: item.carbs*m };
+  }
+
+  function renderPlan(){
+    if(!document.getElementById('planLogDate').value) document.getElementById('planLogDate').value = todayStr();
+    const wrap = document.getElementById('planDayEditors');
+    wrap.innerHTML = '';
+    state.mealPlan.forEach((day, dIdx)=>{
+      const box = document.createElement('div');
+      box.className = 'day-editor';
+
+      const titleRow = document.createElement('div');
+      titleRow.style.display = 'flex'; titleRow.style.alignItems = 'center'; titleRow.style.gap = '6px'; titleRow.style.marginBottom = '8px';
+      const titleInput = document.createElement('input');
+      titleInput.type = 'text'; titleInput.className = 'dayNameInput'; titleInput.value = day.name;
+      titleInput.addEventListener('change', async ()=>{
+        day.name = titleInput.value.trim() || day.name;
+        await saveMealPlan();
+      });
+      titleRow.appendChild(titleInput);
+      if(state.mealPlan.length > 1){
+        const rmDayBtn = document.createElement('button');
+        rmDayBtn.className = 'exercise-remove'; rmDayBtn.textContent = 'REMOVE DAY';
+        rmDayBtn.addEventListener('click', async ()=>{
+          state.mealPlan.splice(dIdx,1);
+          await saveMealPlan();
+          renderPlan();
+        });
+        titleRow.appendChild(rmDayBtn);
+      }
+      box.appendChild(titleRow);
+
+      if(!day.items.length){
+        const empty = document.createElement('div');
+        empty.className = 'ghost-hint';
+        empty.textContent = 'Drag a favorite food here.';
+        box.appendChild(empty);
+      }
+
+      day.items.forEach((item, iIdx)=>{
+        if(!item.qtyUnit) item.qtyUnit = item.unit;
+        const t = planItemTotals(item);
+        const row = document.createElement('div');
+        row.className = 'plan-item';
+        const label = document.createElement('span');
+        label.textContent = item.name;
+        label.title = formatServing(item.servingSize, item.unit) + ' per serving';
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number'; qtyInput.className = 'plan-item-qty'; qtyInput.value = item.qty;
+        qtyInput.addEventListener('change', async ()=>{
+          item.qty = parseFloat(qtyInput.value)||0;
+          await saveMealPlan();
+          renderPlan();
+        });
+        const qtyUnitSel = document.createElement('select');
+        qtyUnitSel.className = 'plan-item-unit';
+        Object.keys(UNIT_LABELS).forEach(u=>{
+          const o = document.createElement('option');
+          o.value = u; o.textContent = UNIT_LABELS[u];
+          if(u===item.qtyUnit) o.selected = true;
+          qtyUnitSel.appendChild(o);
+        });
+        qtyUnitSel.addEventListener('change', async ()=>{
+          item.qtyUnit = qtyUnitSel.value;
+          await saveMealPlan();
+          renderPlan();
+        });
+        const macroLabel = document.createElement('span');
+        macroLabel.className = 'ghost-hint';
+        macroLabel.textContent = Math.round(t.calories)+' cal';
+        const rmBtn = document.createElement('button');
+        rmBtn.className = 'exercise-remove'; rmBtn.textContent = 'X';
+        rmBtn.addEventListener('click', async ()=>{
+          day.items.splice(iIdx,1);
+          await saveMealPlan();
+          renderPlan();
+        });
+        row.appendChild(label); row.appendChild(qtyInput); row.appendChild(qtyUnitSel); row.appendChild(macroLabel); row.appendChild(rmBtn);
+        box.appendChild(row);
+      });
+
+      const logDayRow = document.createElement('div');
+      logDayRow.className = 'export-row';
+      const logDayBtn = document.createElement('button');
+      logDayBtn.className = 'btn small'; logDayBtn.textContent = 'Log This Day';
+      logDayBtn.addEventListener('click', async ()=>{
+        const date = document.getElementById('planLogDate').value || todayStr();
+        day.items.forEach(item=>{
+          const t = planItemTotals(item);
+          const qtyUnit = item.qtyUnit || item.unit;
+          state.foodLog.push({
+            id: Date.now()+Math.random().toString(36).slice(2)+item.id,
+            date, name: item.name + ' (' + item.qty + ' ' + (UNIT_ABBR[qtyUnit]||'') + ')',
+            calories: Math.round(t.calories), protein: Math.round(t.protein),
+            fat: Math.round(t.fat), carbs: Math.round(t.carbs),
+            servingSize: item.servingSize, unit: item.unit, qty: item.qty, qtyUnit
+          });
+        });
+        day.lastLogged = date;
+        await saveFoodLog();
+        await saveMealPlan();
+        setStatus('DAY LOGGED');
+        renderPlan();
+      });
+      logDayRow.appendChild(logDayBtn);
+      box.appendChild(logDayRow);
+
+      if(day.lastLogged){
+        const lastLoggedHint = document.createElement('div');
+        lastLoggedHint.className = 'hint';
+        lastLoggedHint.style.marginTop = '4px';
+        lastLoggedHint.textContent = 'Last logged: ' + fmtDate(day.lastLogged);
+        box.appendChild(lastLoggedHint);
+      }
+
+      box.addEventListener('dragover', e=>{ e.preventDefault(); box.classList.add('drag-over'); });
+      box.addEventListener('dragleave', ()=> box.classList.remove('drag-over'));
+      box.addEventListener('drop', async e=>{
+        e.preventDefault(); box.classList.remove('drag-over');
+        const json = e.dataTransfer.getData('application/json');
+        if(!json) return;
+        let fav;
+        try{ fav = JSON.parse(json); }catch(err){ return; }
+        day.items.push({
+          id: Date.now()+Math.random().toString(36).slice(2),
+          name: fav.name, calories: fav.calories, protein: fav.protein, fat: fav.fat, carbs: fav.carbs,
+          servingSize: fav.servingSize, unit: fav.unit, qty: 1, qtyUnit: fav.unit
+        });
+        await saveMealPlan();
+        renderPlan();
+      });
+
+      wrap.appendChild(box);
+    });
+  }
+
+  document.getElementById('addPlanDayBtn').addEventListener('click', async ()=>{
+    state.mealPlan.push({ name:'Day '+(state.mealPlan.length+1), items:[], lastLogged:null });
+    await saveMealPlan();
+    renderPlan();
+  });
+
+  // ---------- SAVED MEAL PLANS ----------
+  function renderSavedPlans(){
+    const wrap = document.getElementById('savedPlansList');
+    wrap.innerHTML = '';
+    if(!state.savedMealPlans.length){ wrap.innerHTML = '<div class="empty-note">No saved plans yet.</div>'; return; }
+    state.savedMealPlans.forEach(sp=>{
+      const totalItems = sp.days.reduce((n,d)=>n+d.items.length,0);
+      const card = document.createElement('div');
+      card.className = 'meal-card';
+      card.innerHTML = `
+        <div class="meal-card-head"><span class="meal-card-name">${sp.name}</span></div>
+        <div class="meal-card-sub">${sp.days.length} day${sp.days.length===1?'':'s'} · ${totalItems} food item${totalItems===1?'':'s'} · saved ${fmtDate(sp.savedAt)}</div>
+      `;
+      const actions = document.createElement('div');
+      actions.className = 'export-row';
+      const loadBtn = document.createElement('button');
+      loadBtn.className = 'btn small'; loadBtn.textContent = 'Load Into Meal Plan';
+      loadBtn.addEventListener('click', async ()=>{
+        state.mealPlan = JSON.parse(JSON.stringify(sp.days));
+        await saveMealPlan();
+        switchSubtab('mealplan');
+        renderPlan();
+        setStatus('PLAN LOADED');
+      });
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn ghost small'; delBtn.textContent = 'DELETE';
+      delBtn.addEventListener('click', async ()=>{
+        state.savedMealPlans = state.savedMealPlans.filter(x=>x.id!==sp.id);
+        await saveSavedMealPlans();
+        renderSavedPlans();
+      });
+      actions.appendChild(loadBtn); actions.appendChild(delBtn);
+      card.appendChild(actions);
+      wrap.appendChild(card);
+    });
+  }
+
+  document.getElementById('savePlanBtn').addEventListener('click', async ()=>{
+    const name = document.getElementById('savePlanName').value.trim();
+    if(!name){ setStatus('NAME REQUIRED'); return; }
+    state.savedMealPlans.push({
+      id: Date.now()+Math.random().toString(36).slice(2),
+      name, savedAt: todayStr(),
+      days: JSON.parse(JSON.stringify(state.mealPlan)).map(d=>({name:d.name, items:d.items}))
+    });
+    await saveSavedMealPlans();
+    document.getElementById('savePlanName').value = '';
+    renderSavedPlans();
+    setStatus('PLAN SAVED');
+  });
+
+  // ---------- init ----------
+  (async function init(){
+    await loadAll();
+    renderDaySeg();
+    renderExerciseList();
+  })();
+
+})();
+</script>
+</body>
+</html>
