@@ -12,7 +12,7 @@
     /* Dark (default) */
     --bg:#0A0A0A;
     --ink:#EDEDEA;
-    --ink-dim:#797974;
+    --ink-dim:#8A8A85;
     --line:rgba(237,237,234,0.13);
     --line-strong:rgba(237,237,234,0.26);
     --accent:#F5F5F0;
@@ -23,6 +23,8 @@
     --btn:#FF4D4D;
     --btn-hover-bg:#5CFF9E;
     --btn-hover-ink:#0A0A0A;
+    --paused-bg:#1B3A6B;
+    --paused-ink:#FFFFFF;
     --font-head: 'JetBrains Mono', monospace;
     --font-body: 'Atkinson Hyperlegible Mono', monospace;
     --font-deco: 'Share Tech Mono', monospace;
@@ -42,6 +44,8 @@
     --btn:#C43C3C;
     --btn-hover-bg:#2A9B5C;
     --btn-hover-ink:#F5F2EB;
+    --paused-bg:#24406F;
+    --paused-ink:#F5F2EB;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}
@@ -131,7 +135,7 @@
   /* Theme toggle */
   .theme-toggle{
     font-family: var(--font-deco);
-    font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+    font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
     color:var(--btn); background:transparent;
     border:1px solid var(--btn); padding:6px 12px;
     cursor:pointer; transition:color .15s, border-color .15s, background .15s;
@@ -153,12 +157,12 @@
     position:relative; z-index:2;
     display:flex; justify-content:space-between;
     padding:20px 32px 0;
-    font-size:9px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim);
+    font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim);
   }
   .hero-meta .r{text-align:right;}
   .hero-body{position:relative; z-index:2; padding:40px 32px 56px;}
   .hero-body .eyebrow{
-    font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--cyan); margin-bottom:18px;
+    font-size:12px; letter-spacing:0.02em; color:var(--cyan); margin-bottom:18px;
   }
   .hero-body h1{
     font-size:clamp(42px,8vw,96px);
@@ -192,11 +196,11 @@
   .sec-head .count{color:var(--ink-dim); font-size:12px;}
   .sec-meta{display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
   .sec-timer{
-    font-size:11px; letter-spacing:0.1em; color:#FF4D4D;
+    font-size:11px; letter-spacing:0.1em; color:var(--btn);
     text-align:right;
     transition:color .2s;
   }
-  .sec-timer.paused{background:#1B3A6B; color:#FFFFFF; padding:2px 8px;}
+  .sec-timer.paused{background:var(--paused-bg); color:var(--paused-ink); padding:2px 8px;}
   .sec-timer:empty{display:none;}
 
   /* ===== ABOUT ===== */
@@ -206,23 +210,22 @@
   .schema{width:100%; height:auto; opacity:0.85;}
   .tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:24px;}
   .tag{
-    font-size:9px; letter-spacing:0.06em; text-transform:uppercase;
+    font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
     padding:2px 0; color:var(--ink-dim);
   }
   .img-frame{
     position:relative; width:100%;
     border:1px solid var(--line-strong);
-    padding:10px;
   }
   .img-frame img{width:100%; display:block; aspect-ratio:4/3; object-fit:cover;}
   .img-fallback{
     display:none; width:100%; aspect-ratio:4/3;
     align-items:center; justify-content:center; text-align:center;
-    background:repeating-linear-gradient(135deg, rgba(128,128,120,0.06) 0 2px, transparent 2px 10px), var(--surface);
-    color:var(--ink-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; line-height:1.8;
+    background:radial-gradient(var(--line-strong) 1px, transparent 1px) 0 0/24px 24px, var(--surface);
+    color:var(--ink-dim); font-size:11px; letter-spacing:0.02em; line-height:1.8;
   }
   .img-caption{
-    margin-top:10px; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-dim);
+    margin-top:10px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-dim);
   }
   .tick{position:absolute; width:10px; height:10px; border-color:var(--line-strong); z-index:2;}
   .tick.tl{top:-1px; left:-1px; border-top:1px solid; border-left:1px solid;}
@@ -241,7 +244,7 @@
   .name-frame .tick{width:14px; height:14px;}
   .frame-caption{
     margin-top:18px; display:flex; gap:14px; flex-wrap:wrap;
-    font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-dim);
+    font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-dim);
   }
 
   /* ===== GALLERY ===== */
@@ -255,7 +258,7 @@
   .plate .thumb{
     aspect-ratio:4/3; width:100%;
     background:
-      repeating-linear-gradient(135deg, rgba(128,128,120,0.06) 0 2px, transparent 2px 10px),
+      radial-gradient(var(--line-strong) 1px, transparent 1px) 0 0/24px 24px,
       var(--surface);
     display:flex; align-items:center; justify-content:center;
     color:var(--ink-dim); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
@@ -271,13 +274,13 @@
   .lost-thumb{
     position:relative; aspect-ratio:4/3; width:100%;
     background:
-      repeating-linear-gradient(135deg, rgba(128,128,120,0.06) 0 2px, transparent 2px 10px),
+      radial-gradient(var(--line-strong) 1px, transparent 1px) 0 0/24px 24px,
       var(--surface);
     display:flex; align-items:center; justify-content:center;
   }
   .lost-label{
     position:relative; z-index:1; background:var(--bg);
-    padding:3px 10px; font-size:10px; letter-spacing:0.2em;
+    padding:3px 10px; font-size:11px; letter-spacing:0.2em;
     text-transform:uppercase; color:var(--ink-dim);
   }
 
@@ -321,10 +324,10 @@
   #zoom-level{min-width:34px; text-align:center; color:#EDEDEA;}
   .plate .info{padding:14px 16px 18px; display:flex; justify-content:space-between; gap:12px;}
   .plate .info .name{font-family: var(--font-head); font-size:12px; font-weight:500;}
-  .plate .info .meta{font-size:10px; color:var(--ink-dim); text-align:right; letter-spacing:0.06em;}
+  .plate .info .meta{font-size:11px; color:var(--ink-dim); text-align:right; letter-spacing:0.06em;}
   .plate .cat{
     position:absolute; top:10px; left:12px;
-    font-size:10px; color:var(--ink-dim); letter-spacing:0.08em;
+    font-size:11px; color:var(--ink-dim); letter-spacing:0.08em;
   }
   .pager{
     display:flex; flex-direction:column; align-items:center; gap:10px;
@@ -339,9 +342,9 @@
     font-family: var(--font-deco);
     transition:color .15s, border-color .15s, background .15s;
   }
-  .page-arrow:hover, .page-arrow.flash{color:#FF4D4D; border-color:#FF4D4D;}
-  .page-arrow.paused{background:#FF4D4D; border-color:#FF4D4D; color:#0A0A0A;}
-  .page-arrow.paused:hover{background:#5CFF9E; border-color:#5CFF9E; color:#FFFFFF;}
+  .page-arrow:hover, .page-arrow.flash{color:var(--btn); border-color:var(--btn);}
+  .page-arrow.paused{background:var(--btn); border-color:var(--btn); color:var(--btn-hover-ink);}
+  .page-arrow.paused:hover{background:var(--btn-hover-bg); border-color:var(--btn-hover-bg); color:var(--btn-hover-ink);}
   .page-arrow:disabled{opacity:0.3; cursor:default;}
   .page-arrow:disabled:hover{color:var(--ink); border-color:var(--line-strong);}
   .page-indicator{font-size:11px; letter-spacing:0.1em; color:var(--ink-dim); min-width:52px; text-align:center;}
@@ -415,9 +418,46 @@
     .hero-meta{flex-direction:column; gap:6px;}
     .readout{gap:12px 16px;}
     .readout-connector{display:none;}
-    .navlinks{grid-template-columns:repeat(2,1fr);}
+    /* Give the links their own full-width row instead of a narrow column
+       beside the wordmark: 3 across x 2 rows is one row shorter than 2 across,
+       which keeps the sticky header off the work once the links are sized
+       for touch. */
+    .navlinks{grid-template-columns:repeat(3,1fr); flex:1 0 100%; order:1;}
     .navlinks a{text-align:center;}
-    nav .wrap{gap:12px;}
+    nav .wrap{gap:12px; padding:14px 20px;}
+  }
+
+  /* Touch input: every control reaches the 44px minimum target.
+     Keyed to pointer type rather than viewport width on purpose — a
+     touchscreen laptop needs full-size targets at desktop widths, and a
+     mouse at phone width does not. Declared after the width breakpoints
+     above so it overrides the 36px rule that was otherwise shrinking
+     these same controls on exactly the screens most likely to be touched. */
+  @media (pointer: coarse){
+    .zoom-btn, .page-arrow, .lightbox-close{width:44px; height:44px; font-size:18px;}
+    .lightbox-zoom{gap:16px;}
+    .pager-controls{gap:24px;}
+    .navlinks a{display:flex; align-items:center; justify-content:center; min-height:44px;}
+    .init-btn, .theme-toggle{display:inline-flex; align-items:center; justify-content:center; min-height:44px;}
+  }
+
+  /* Without a real pointer, :hover latches on tap and stays until the next
+     tap elsewhere — so the plate zoom is reserved for devices that hover. */
+  @media (hover: none){
+    .thumb-clip .thumb:hover{transform:none;}
+  }
+
+  /* Reduced motion: drop travel and long fades, keep every state change.
+     Deliberately NOT a blanket animation kill — colour/border feedback on
+     hover, focus and theme switch stays, so the interface still answers.
+     The carousels also stop auto-advancing (see prefersReducedMotion in JS);
+     the pause button still lets you opt back in. */
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .thumb-clip .thumb{transition:opacity .15s ease;}
+    .thumb-clip .thumb:hover{transform:none; opacity:0.72;}
+    .grid .thumb{transition:opacity .15s ease;}
+    #lightbox-img{transition:none;}
   }
 </style>
 </head>
@@ -806,6 +846,10 @@ function flashRed(btn){
   setTimeout(()=> btn.classList.remove('flash'), 300);
 }
 
+function prefersReducedMotion(){
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 function setupPager(sectionId, prevId, nextId, indicatorId){
   const pages = Array.from(document.querySelectorAll('#'+sectionId+' .grid[data-page]'));
   const prevBtn = document.getElementById(prevId);
@@ -815,7 +859,10 @@ function setupPager(sectionId, prevId, nextId, indicatorId){
   const timerEl = document.getElementById(sectionId+'-timer');
   if(!pages.length || !prevBtn || !nextBtn || !indicator) return;
   let current = 0;
-  let paused = false;
+  // Auto-advance is motion the visitor didn't ask for, so it starts off when
+  // the OS asks for reduced motion. The pause button still toggles it, so it
+  // is a changed default rather than a removed feature.
+  let paused = prefersReducedMotion();
   const AUTO_MS = 6000;
 
   function fadeInCurrentPage(){
@@ -882,14 +929,22 @@ function setupPager(sectionId, prevId, nextId, indicatorId){
     if(current < pages.length - 1){ current++; render(true); startAuto(); }
   });
 
+  function syncPauseBtn(){
+    if(!pauseBtn) return;
+    pauseBtn.classList.toggle('paused', paused);
+    pauseBtn.innerHTML = paused ? '&#9654;' : '&#10073;&#10073;';
+    pauseBtn.setAttribute('aria-label', paused ? 'Resume auto-advance' : 'Pause auto-advance');
+  }
+
   if(pauseBtn){
     pauseBtn.addEventListener('click', () => {
       paused = !paused;
-      pauseBtn.classList.toggle('paused', paused);
-      pauseBtn.innerHTML = paused ? '&#9654;' : '&#10073;&#10073;';
-      pauseBtn.setAttribute('aria-label', paused ? 'Resume auto-advance' : 'Pause auto-advance');
+      syncPauseBtn();
       if(paused){ stopAuto(); updateTimerDisplay(); } else { startAuto(); }
     });
+    // Reflect a reduced-motion start in the control itself, so the paused
+    // state reads as deliberate rather than as a stalled carousel.
+    if(paused){ syncPauseBtn(); updateTimerDisplay(); }
   }
 
   const sectionEl = document.getElementById(sectionId);
