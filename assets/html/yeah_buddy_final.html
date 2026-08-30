@@ -1238,6 +1238,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       short: 'A calendar of your training. Trained days are highlighted, a small dot means food was logged that day. Click any day to see full details and jump to edit it.',
       full: `The calendar highlights every day you logged a workout. A small dot in the corner of a day means food was logged that day too — so you can see workout and nutrition activity at a glance, even on days with no training.<br><br>
         Click any day to open its detail panel below the calendar: full exercise/set breakdown and meals eaten, with buttons to jump straight to the Log or Nutrition tab pre-filled with that date so you can edit it.<br><br>
+        Logged a session to the wrong day? The detail panel has a "Move this session" control — pick the right date and workout day and hit Move (it won't overwrite a day that already has a session). There's also a Delete Session button for a mistaken entry.<br><br>
         The Session Log table lists every workout chronologically, and you can export your full workout history as a .csv for backup or spreadsheets.`
     },
     nutrition: {
@@ -2183,6 +2184,91 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     actions.appendChild(editWorkoutBtn);
     actions.appendChild(editFoodBtn);
     body.appendChild(actions);
+
+    // ----- move / delete a mis-logged session -----
+    if(entry){
+      const tools = document.createElement('div');
+      tools.appendChild(document.createElement('hr')).className = 'hairline';
+
+      const mvLabel = document.createElement('label');
+      mvLabel.className = 'field-label';
+      mvLabel.textContent = 'Move this session';
+      mvLabel.style.display = 'block';
+      mvLabel.style.marginBottom = '6px';
+      tools.appendChild(mvLabel);
+
+      const mvRow = document.createElement('div');
+      mvRow.className = 'row';
+
+      const dateInput = document.createElement('input');
+      dateInput.type = 'date';
+      dateInput.value = entry.date;
+      dateInput.setAttribute('aria-label', 'Move session to date');
+
+      const daySel = document.createElement('select');
+      daySel.setAttribute('aria-label', 'Move session to workout day');
+      state.days.forEach((d, i)=>{
+        const o = document.createElement('option');
+        o.value = i; o.textContent = d.name || ('Day ' + (i + 1));
+        daySel.appendChild(o);
+      });
+      daySel.value = Math.max(0, Math.min(entry.dayIndex ?? 0, state.days.length - 1));
+
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'btn small';
+      moveBtn.textContent = 'Move';
+      moveBtn.setAttribute('aria-label', 'Move this session to the chosen date and day');
+
+      const mvStatus = document.createElement('div');
+      mvStatus.className = 'hint';
+
+      moveBtn.addEventListener('click', async ()=>{
+        const toDate = dateInput.value;
+        const toIdx = parseInt(daySel.value, 10);
+        if(!toDate){ mvStatus.textContent = 'Pick a date to move it to.'; return; }
+        if(toDate === entry.date && toIdx === entry.dayIndex){
+          mvStatus.textContent = 'This session is already on that day.'; return;
+        }
+        const clash = state.entries.some(e => e !== entry && e.date === toDate && e.dayIndex === toIdx);
+        if(clash){
+          mvStatus.textContent = `${state.days[toIdx].name} on ${fmtDate(toDate)} already has a session. Delete that one first, then move this.`;
+          return;
+        }
+        entry.date = toDate;
+        entry.dayIndex = toIdx;
+        entry.dayName = state.days[toIdx].name;
+        entry.savedAt = new Date().toISOString();
+        await saveEntries();
+        selectedHistoryDate = toDate;
+        setStatus('SESSION MOVED');
+        renderHistory();
+      });
+
+      mvRow.appendChild(dateInput);
+      mvRow.appendChild(daySel);
+      mvRow.appendChild(moveBtn);
+      tools.appendChild(mvRow);
+      tools.appendChild(mvStatus);
+
+      tools.appendChild(document.createElement('hr')).className = 'hairline';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-danger';
+      delBtn.textContent = 'Delete Session';
+      delBtn.setAttribute('aria-label', 'Delete this workout session');
+      delBtn.addEventListener('click', async ()=>{
+        if(!confirm(`Delete the ${entry.dayName} session logged on ${fmtDate(entry.date)}? This can't be undone.`)) return;
+        state.entries = state.entries.filter(e => e !== entry);
+        await saveEntries();
+        setStatus('SESSION DELETED');
+        renderHistory();
+      });
+      tools.appendChild(delBtn);
+
+      body.appendChild(tools);
+    }
   }
 
   document.getElementById('exportHistoryBtn').addEventListener('click', ()=>{
